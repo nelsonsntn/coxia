@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141312">
+<title>Coxia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Coxia">
+<style>
+:root{--bg:#141312;--bg2:#1e1d1b;--linha:#3a3936;--fg:#F1EFE8;--mut:#B4B2A9;--mut2:#888780;--amb:#EF9F27;--amb-esc:#412402;--vinho:#791F1F;--vinho-txt:#FCEBEB;--serif:Georgia,"Times New Roman",serif}
+body.claro{--bg:#F6F3EC;--bg2:#FFFFFF;--linha:#DAD6CC;--fg:#2C2C2A;--mut:#5F5E5A;--mut2:#888780;--amb:#B86E0E;--amb-esc:#FFF8EC}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--linha);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.pri{background:var(--amb);color:var(--amb-esc);border-color:var(--amb);font-weight:600}
+button.vinho{background:var(--vinho);color:var(--vinho-txt);border-color:var(--vinho)}
+button.link{border:none;padding:4px 0;color:var(--mut);text-decoration:underline}
+input[type=text],textarea,select{font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--linha);border-radius:8px;padding:10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--amb)}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;margin:.2em 0}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.faixa{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:10px 12px;background:var(--bg)}
+.faixa button{flex:1;background:var(--vinho);color:var(--vinho-txt);border:none;padding:8px 0;font-size:14px}
+main{flex:1;padding:8px 16px 90px}
+nav.abas{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+nav.abas div{display:flex;max-width:560px;width:100%}
+nav.abas button{flex:1;border:none;border-radius:0;padding:14px 0;color:var(--mut);font-size:14px}
+nav.abas button.ativa{color:var(--amb);font-weight:600}
+.rot{font-size:12px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.cartao{border:1px solid var(--linha);border-radius:14px;padding:16px;margin:10px 0;background:var(--bg2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--linha);border-radius:8px;padding:6px 12px;font-size:14px}
+.chip.on{background:var(--amb);color:var(--amb-esc);border-color:var(--amb)}
+.mut{color:var(--mut)} .peq{font-size:13px}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.linha.toque{cursor:pointer}
+.bol{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--amb);margin-left:4px}
+.bol.f{background:var(--amb)}
+.cad{opacity:.5}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90%}
+.folha{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.folha>div{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 30px}
+.barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 10px}
+.barra i{display:block;height:100%;background:var(--amb)}
+label.op{display:flex;align-items:center;gap:10px;padding:8px 0}
+#sessao{position:fixed;inset:0;z-index:30;background:#0b0b0b;color:#F1EFE8;display:none;flex-direction:column;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+#sessao.on{display:flex}
+#sessao button{color:#F1EFE8;border-color:#3a3936}
+#sessao button.pri{background:#EF9F27;color:#412402;border-color:#EF9F27}
+#sessao button.vinho{background:#791F1F;color:#FCEBEB;border-color:#791F1F}
+#sessao input[type=text]{background:#1e1d1b;color:#F1EFE8;border-color:#3a3936}
+#sessao .mut{color:#B4B2A9}
+#sessao .chip{border-color:#5F5E5A}
+#sessao .chip.on{background:#EF9F27;color:#412402}
+.s-topo{display:flex;justify-content:space-between;align-items:center;color:#888780;font-size:14px}
+.s-topo button{border:none;padding:6px 8px;color:#B4B2A9}
+.s-centro{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;cursor:pointer}
+.s-grupo{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#B4B2A9}
+.s-nome{font-family:var(--serif);font-size:30px;line-height:1.2}
+.s-rub{max-width:420px;color:#D3D1C7;font-size:17px;transition:opacity 1.2s;min-height:3em}
+.s-rub.apagado{opacity:0}
+.s-card{font-family:var(--serif);font-size:34px;color:#EF9F27;min-height:1.3em;transition:opacity .6s}
+.s-tempo{font-size:34px;font-variant-numeric:tabular-nums;margin-top:10px}
+.s-prog{width:70%;height:3px;background:#3a3936;border-radius:2px}
+.s-prog i{display:block;height:3px;background:#EF9F27;border-radius:2px}
+.s-ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.s-ctrl button{min-width:64px;padding:12px 14px;font-size:20px;line-height:1}
+.s-ctrl button.vinho{font-size:16px}
+.s-form{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px;width:100%;margin:0 auto}
+.s-form h2{font-size:26px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="faixa" id="faixa">
+    <button data-porta="camarim">Camarim</button>
+    <button data-porta="briga">Briga</button>
+    <button data-porta="lamento">Lamento</button>
+  </div>
+  <main id="main"></main>
+</div>
+<nav class="abas"><div>
+  <button data-aba="palco">Palco</button>
+  <button data-aba="trilhas">Trilhas</button>
+  <button data-aba="repertorio">Repertório</button>
+  <button data-aba="diario">Diário</button>
+</div></nav>
+<div id="sessao"></div>
+
+<script>
+'use strict';
+/* ================= CONTEÚDO ================= */
+const NOMES = ["Maré","Garoa","Brasa","Raiz","Seixo","Neblina","Vendaval","Orvalho","Cipó","Redemoinho","Sereno","Relâmpago","Areia fina","Galho seco","Lua minguante","Pedra de rio","Garça","Siri","Tatu","Sabiá","Polvo","Vaga-lume","Coruja","Louva-a-deus","Cavalo-marinho","Formiga","Bicho-preguiça","Gato de telhado","Novelo","Pião","Lamparina","Bigorna","Cata-vento","Ioiô","Ampulheta","Sino rachado","Guarda-chuva","Chaleira","Âncora","Pipa","Peteca","Balança","Dobradiça","Carretel","Alçapão","Gambiarra","Ribalta","Bambolina","Pano rápido","Coxia escura","Refletor","Urdimento","Tropeço","Arrepio","Soluço","Suspiro","Cócegas","Cambalhota","Rodopio","Bocejo","Sobressalto","Faísca","Eco","Calafrio"];
+const INTENCOES = ["Entre atrasado.","Entre como quem é dono do teatro.","Entre como quem não quer ser visto.","Entre como quem acabou de receber uma ótima notícia.","Entre como quem carrega algo precioso.","Entre com muito sono.","Entre como um fantasma.","Entre como quem chega numa festa onde não conhece ninguém."];
+const INTENCAO_CARD = ["Atrasado","Dono do teatro","Sem ser visto","Ótima notícia","Algo precioso","Muito sono","Fantasma","Festa de estranhos"];
+
+const sortear = (arr, n) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return n == null ? a : a.slice(0, n); };
+const seq = (dur, itens) => itens.map((it, i) => ({ at: Math.round(i * dur / itens.length), fala: it.fala, card: it.card || null, sino: i > 0 }));
+
+const TERCEIRO = [
+  { n: "Primeiro sinal", t: 120, tc: 45, r: "Sacuda as mãos, depois os braços, os ombros, o quadril, as pernas. Por fim, tudo ao mesmo tempo.", p: ["Primeiro sinal. Sacuda as mãos, como quem tira água delas.", "Agora deixe o tremor descer pelo corpo inteiro.", "Até os pés. Até o rosto."] },
+  { n: "Segundo sinal", t: 120, tc: 45, r: "Ande pelo cômodo. Mude de direção sem aviso. Ande rápido, devagar, de costas. Passe perto das paredes e pelo meio.", p: ["Segundo sinal. Ande pelo teatro vazio. Ele é todo seu.", "Mude de direção antes de chegar na parede.", "Agora mais devagar do que parece normal."] },
+  { n: "Terceiro sinal", t: 60, tc: 30, r: "Pare num canto. Três respirações. Atravesse o cômodo como quem entra em cena: inteiro, sem pressa. Pare do outro lado.", p: [{ at: 0, f: "Terceiro sinal. Vá para um canto e respire três vezes." }, { at: 15, f: "Agora entre em cena. Atravesse o palco." }, { at: 45, f: "Chegou. A cortina está aberta." }] }
+];
+
+const FIXAR = [
+  { n: "Escolher", t: 30, r: "Lembre de um momento da prática que ficou no corpo. Pequeno serve.", p: ["De tudo que você fez, o que ficou? Um gesto, uma forma, um jeito de andar. Pequeno serve."] },
+  { n: "Repetir", t: 45, r: "Faça de novo, três vezes. Não precisa ser igual.", p: ["Faça de novo.", "E de novo.", "E mais uma vez."] },
+  { n: "Limpar", t: 45, r: "Tire o que sobra. Deixe só o essencial.", p: ["Agora tire o que não faz falta. O que sobra é a marcação."] },
+  { n: "Começo e fim", t: 30, r: "Dê uma posição de entrada e uma de saída. Faça inteira uma última vez.", p: ["Onde ela começa? Onde termina? Faça inteira, do começo ao fim."] }
+];
+
+const CORTINAS = [
+  [{ n: "Cortina fechando", t: 120, r: "Deite. Sinta cinco apoios no chão: cabeça, costas, quadril, mãos, calcanhares. Deixe pesar.", p: ["A cortina está fechando. Deite no chão.", "Sinta onde o corpo encosta: a cabeça, as costas, o quadril, as mãos, os calcanhares.", "Deixe o chão segurar você."] }],
+  [{ n: "Blecaute", t: 120, r: "Fique em pé, olhos fechados, imóvel, por um minuto. Depois sente ou deite.", p: [{ at: 0, f: "Blecaute. Feche os olhos e fique parado." }, { at: 60, f: "As luzes não vão voltar. Pode sentar ou deitar." }] }],
+  [{ n: "Agradecimento", t: 90, r: "Faça uma reverência lenta ao teatro vazio. Fique curvado três respirações. Suba devagar.", p: ["Não há plateia. Agradeça mesmo assim: ao teatro, ao chão, ao corpo.", "Fique curvado, três respirações.", "Suba devagar, vértebra por vértebra."] }]
+];
+
+const COXIA = [
+  { id: "C1", nome: "Sacudir a poeira", resumo: "Sacudir parte por parte, depois tudo, e parar de repente.", fixa: null,
+    cuidados: "Cabeça com movimento pequeno. Joelhos levemente dobrados.", grupo: "Igual; no fim, um minuto de silêncio todos juntos.",
+    fases: [
+      { n: "Por partes", t: 90, r: "Sacuda uma parte de cada vez: mãos, cotovelos, ombros, cabeça (com cuidado), quadril, joelhos, pés.", p: ["Vamos tirar a poeira. Uma parte de cada vez.", "Agora os ombros. Com cuidado, a cabeça.", "Agora os joelhos. Agora os pés."] },
+      { n: "Tudo junto", t: 120, r: "Sacuda o corpo inteiro. Deixe a boca solta e o som sair, se quiser.", p: ["Agora tudo junto.", "Deixe a bochecha balançar. Deixe sair um som."] },
+      { n: "Parar", t: 30, r: "Pare de repente. Fique imóvel e sinta o formigamento.", p: ["Pare. Fique quieto. Sinta o corpo zumbindo."] }
+    ] },
+  { id: "C2", nome: "Andar pelo teatro vazio", resumo: "Velocidades, direções e o olhar que guia os pés.", fixa: null,
+    cuidados: "Tire objetos do chão.", grupo: "A Direção grita os números; todos evitam esbarrar e não combinam nada.",
+    fases: [
+      { n: "Velocidades", t: 120, r: "Ande pelo cômodo em 5 velocidades: 1 é quase parado, 5 é quase correr. O sino muda o número.", p: [],
+        gen: d => { const F = ["Velocidade um. Quase parado.", "Velocidade dois.", "Velocidade três.", "Velocidade quatro.", "Cinco! Quase correndo."]; const n = Math.max(3, Math.round(d / 20)); let ult = -1; const it = []; for (let i = 0; i < n; i++) { let v; do { v = Math.floor(Math.random() * 5); } while (v === ult); ult = v; it.push({ fala: F[v], card: String(v + 1) }); } return seq(d, it); } },
+      { n: "Direções", t: 90, r: "Ande de costas, de lado, em curvas, em linha reta. Mude a cada sino.", p: [],
+        gen: d => { const L = sortear([["De costas.", "De costas"], ["De lado, como caranguejo.", "De lado"], ["Em curvas.", "Em curvas"], ["Em linha reta.", "Linha reta"], ["Em zigue-zague.", "Zigue-zague"]]); const n = Math.max(3, Math.round(d / 22)); const it = []; for (let i = 0; i < n; i++) it.push({ fala: L[i % L.length][0], card: L[i % L.length][1] }); return seq(d, it); } },
+      { n: "Olhar", t: 90, r: "Ande guiado pelo olhar: olhe um ponto e vá até ele. Escolha outro.", p: ["Escolha um ponto com os olhos e vá até ele.", "Escolha outro ponto.", "Agora o olhar no teto, e os pés seguem."] }
+    ] },
+  { id: "C3", nome: "Espreguiçar como bicho", resumo: "Acordar devagar, exagerar o espreguiço, encolher e abrir.", fixa: null,
+    cuidados: "Sem forçar a coluna.", grupo: "Igual.",
+    fases: [
+      { n: "Acordar devagar", t: 90, r: "Deitado ou em pé, espreguice cada parte como se fosse a primeira vez que ela se mexe.", p: ["Acorde como um gato acorda: uma parte de cada vez."] },
+      { n: "Exagerar", t: 90, r: "Agora exagere. O maior espreguiço da sua vida, com bocejo e som.", p: ["Agora exagere. Abra a boca, deixe o bocejo sair alto."] },
+      { n: "Encolher e abrir", t: 60, r: "Encolha tudo, como uma bola. Abra tudo, como uma estrela. Repita.", p: [],
+        gen: d => { const n = Math.max(4, Math.round(d / 10)); const it = []; for (let i = 0; i < n; i++) it.push(i % 2 ? { fala: "Abra! Grande!", card: "Abra" } : { fala: "Encolha. Pequeno, pequeno.", card: "Encolha" }); return seq(d, it); } }
+    ] },
+  { id: "C4", nome: "Tamanhos", resumo: "Um gesto do tamanho de uma formiga até o tamanho da cidade, e de volta.", fixa: null,
+    cuidados: "", grupo: "Igual; cada um com seu gesto.",
+    fases: [
+      { n: "Pequeno", t: 90, r: "Faça um gesto qualquer do tamanho de uma formiga.", p: ["Um gesto bem pequeno. Do tamanho de uma formiga."] },
+      { n: "Crescer", t: 120, r: "A cada sino, o mesmo gesto fica maior: do tamanho da mão, do corpo, do cômodo, da cidade.", p: [],
+        gen: d => seq(d, [{ fala: "Do tamanho da mão.", card: "Mão" }, { fala: "Do tamanho do corpo.", card: "Corpo" }, { fala: "Do tamanho do cômodo.", card: "Cômodo" }, { fala: "Da cidade inteira!", card: "Cidade" }]) },
+      { n: "Voltar", t: 90, r: "Agora volte, tamanho por tamanho, até a formiga. Por fim, só pense o gesto, sem fazer.", p: ["Volte, tamanho por tamanho.", "Até a formiga.", "Agora só pense o gesto. O corpo quase não se mexe."] }
+    ] },
+  { id: "C5", nome: "Estátuas", resumo: "Mover e congelar; sentir a forma por dentro. Nasce a primeira marcação.", fixa: "sim",
+    fixarFala: "Qual estátua foi a sua preferida? Ela vai ser a sua marcação.",
+    cuidados: "", grupo: "Estátuas todos ao mesmo tempo; a Direção nunca comenta formas individuais.",
+    fases: [
+      { n: "Mover e congelar", t: 150, r: "Mova-se livremente. A cada sino, congele onde estiver.", p: [],
+        gen: d => { const c = [{ at: 0, fala: "Mova-se como quiser.", sino: false }]; let t = 0; while (true) { t += 12 + Math.random() * 12; if (t > d - 8) break; c.push({ at: Math.round(t), fala: "Estátua!", card: "Estátua", sino: true }); t += 4 + Math.random() * 3; if (t > d - 3) break; c.push({ at: Math.round(t), fala: "E solta.", sino: false }); } return c; } },
+      { n: "Olhar por dentro", t: 90, r: "Na próxima estátua, fique 30 segundos. Sinta a forma por dentro: onde pesa, onde estica.", p: [{ at: 0, f: "Mova-se mais um pouco…" }, { at: 15, f: "Estátua. Fique." }, { at: 35, f: "Onde pesa? Onde estica?" }, { at: 60, f: "E solta. Mova-se livre." }] },
+      { n: "Mudar um detalhe", t: 120, r: "Mude só um detalhe da estátua: a mão, o olhar, um pé. A cada sino, mais um detalhe.", p: ["Faça uma estátua e fique nela."],
+        gen: d => { const L = [["Mude só a mão.", "A mão"], ["Agora só o olhar.", "O olhar"], ["Agora um pé.", "Um pé"], ["Agora o quadril.", "O quadril"], ["Agora a cabeça.", "A cabeça"]]; const n = Math.max(3, Math.min(5, Math.round(d / 35))); return seq(d, [{ fala: "" }, ...L.slice(0, n).map(x => ({ fala: x[0], card: x[1] }))]).slice(1); } }
+    ] },
+  { id: "C6", nome: "Câmera lenta", resumo: "Um gesto de todo dia, durando um minuto, depois dois.", fixa: "opcional",
+    cuidados: "", grupo: "Todos juntos, cada um com seu gesto.",
+    fases: [
+      { n: "Escolher um gesto comum", t: 30, r: "Escolha um gesto de todo dia: beber água, abrir uma porta, amarrar o sapato.", p: ["Escolha um gesto bem comum. Beber água, abrir uma porta."] },
+      { n: "Um minuto", t: 90, r: "Faça o gesto durando um minuto inteiro, sem parar.", p: ["Agora faça esse gesto durando um minuto inteiro.", "Mais devagar do que parece possível."] },
+      { n: "Dois minutos", t: 150, r: "Agora em dois minutos. Repare em tudo que o corpo faz para isso acontecer.", p: ["Agora em dois minutos.", "Quantas partes do corpo trabalham para isso acontecer?", "Devagar. Ainda mais devagar."] }
+    ] },
+  { id: "C7", nome: "Sons na coxia", resumo: "Zumbido, vogais e a troca entre som e silêncio.", fixa: null,
+    cuidados: "Som de barriga, sem forçar a garganta.", grupo: "Começa em uníssono no zumbido; nas vogais cada um segue seu tempo.",
+    fases: [
+      { n: "Zumbido", t: 90, r: "Boca fechada, faça \"mmmm\". Mova a parte do corpo onde sente o som vibrar.", p: ["Boca fechada. Mmmm.", "Onde vibra? Mova essa parte."] },
+      { n: "Vogais", t: 120, r: "Abra o som em vogais: ô, á, ê, i. Cada vogal tem um movimento.", p: [],
+        gen: d => seq(d, [{ fala: "Abra para um ô, redondo.", card: "Ô" }, { fala: "Agora á, bem aberto.", card: "Á" }, { fala: "Agora ê.", card: "Ê" }, { fala: "Agora i, fino e pontudo.", card: "I" }]) },
+      { n: "Som e silêncio", t: 90, r: "Faça som e movimento juntos. No sino, só o movimento, sem som. No outro, só o som.", p: [],
+        gen: d => seq(d, [{ fala: "Som e movimento juntos.", card: "Som e corpo" }, { fala: "Agora tire o som. Fica só o corpo.", card: "Só o corpo" }, { fala: "Agora fique parado e só cante.", card: "Só o som" }]) }
+    ] },
+  { id: "C8", nome: "Primeira entrada", resumo: "Atravessar o palco com intenções diferentes e fixar a sua entrada.", fixa: "sim",
+    fixarFala: "A sua entrada vai virar marcação. Qual foi ela?",
+    cuidados: "", grupo: "As entradas acontecem ao mesmo tempo, cada pessoa de um lado; ninguém fica parado assistindo.",
+    fases: [
+      { n: "Entrar neutro", t: 60, r: "Atravesse o cômodo como no Terceiro sinal. Inteiro, sem história.", p: ["Atravesse o palco. Sem história, só você."] },
+      { n: "Entradas com intenção", t: 240, r: "A cada sino, atravesse de novo com uma intenção diferente.", p: [],
+        gen: d => { const n = Math.max(3, Math.round(d / 48)); const idx = sortear([...INTENCOES.keys()], Math.min(n, INTENCOES.length)); return seq(d, idx.map(i => ({ fala: INTENCOES[i], card: INTENCAO_CARD[i] }))); } },
+      { n: "A sua entrada", t: 60, r: "Escolha a entrada preferida. Faça de novo, mais clara.", p: ["Qual entrada foi a sua? Faça de novo, mais inteira."] }
+    ] }
+];
+const PRAT = Object.fromEntries(COXIA.map(p => [p.id, p]));
+
+const PORTAS = {
+  camarim: { nome: "Camarim", para: "Ansiedade, nervoso, agitação, energia sobrando. Também apatia.",
+    texto: "Antes de entrar em cena, muitos atores sacodem, pulam, fazem caretas e gritam no camarim para queimar o nervoso. O nervoso não some: vira energia e sai pelo corpo.",
+    parada: true, cortina: 0,
+    fases: [
+      { n: "Subir", t: 120, r: "Sacuda as mãos com força. Saltite sem sair do lugar. Bata os pés.", rp: "Sacuda as mãos com força. Pés no chão: balance o tronco, sacuda os ombros.", p: ["Camarim. Sacuda as mãos como se estivessem pegando fogo.", "Agora saltite. Pés no chão, pés no chão.", "Mais rápido."], pp: ["Camarim. Sacuda as mãos como se estivessem pegando fogo.", "Agora os ombros, o tronco. Os pés ficam no chão.", "Mais rápido."], tambor: [120, 132] },
+      { n: "Pico", t: 150, r: "Sacuda o corpo todo. Faça caretas. Solte um som grande, de barriga, várias vezes.", rp: "Sacuda tronco, braços e cabeça (com cuidado). Faça caretas. Solte um som grande, de barriga, várias vezes.", p: ["Agora tudo! O corpo inteiro.", "Caretas! Abra a boca, feche, estique a língua.", "Solte um som. Aaah! De novo, maior.", "Pausa para respirar. E mais uma vez!"], tambor: [140, 140] },
+      { n: "Descer", t: 120, r: "Diminua aos poucos. Balance os braços soltos. Expire pela boca, longo, como quem apaga uma vela de longe.", p: ["Agora diminua, aos poucos.", "Braços soltos, balançando.", "Expire longo pela boca. Mais longo que a inspiração."], tambor: [110, 50] }
+    ] },
+  briga: { nome: "Briga de palco", para: "Raiva, frustração, injustiça, impotência.",
+    texto: "No teatro, a briga é toda de mentira: o soco para no ar, quem \"apanha\" faz a reação, e a queda é ensaiada para não machucar. O corpo briga; ninguém é atingido, nem em pensamento.",
+    regras: ["Nenhum golpe na direção de pessoas, animais, espelhos ou objetos.", "Golpes param no ar, nunca encostam.", "Afaste-se dos móveis um braço e meio.", "Não imagine alguém real do outro lado. O adversário é de mentira, como no teatro. (Imaginar quem causou a raiva tende a aumentá-la depois.)"],
+    parada: true, cortina: 0,
+    fases: [
+      { n: "Empurrar a parede", t: 120, r: "Empurre uma parede com toda a força por 20 segundos. Solte 10. Três vezes.", p: [{ at: 0, f: "Encontre uma parede. Empurre com tudo." }, { at: 20, f: "Solte." }, { at: 30, f: "De novo. Com mais força." }, { at: 50, f: "Solte." }, { at: 60, f: "Última vez. Faça um som enquanto empurra." }, { at: 80, f: "Solte. Sacuda os braços." }] },
+      { n: "Briga de mentira", t: 180, r: "Golpes no ar, com um som curto a cada um: \"ha!\". A cada sino, mude: rápido, em câmera lenta, golpe e reação exagerada.", p: [],
+        gen: d => seq(d, [{ fala: "Agora a briga. Socos no ar. Cada soco, um som.", card: "Rápido" }, { fala: "Câmera lenta. O soco mais lento do mundo, com toda a força.", card: "Câmera lenta" }, { fala: "Agora você recebeu o golpe. Reaja! Exagere!", card: "Reação" }, { fala: "Rápido de novo. Tudo que sobrou.", card: "Tudo que sobrou" }]), tambor: [100, 100] },
+      { n: "Queda de cena", t: 45, r: "Caia devagar, por etapas: dobre os joelhos, apoie uma mão, sente de lado, deite. Fique \"morto\" em cena.", semParada: true, p: ["E agora você perde a briga. Caia, devagar, como no teatro.", "Joelhos, mão no chão, de lado, deitado.", "Fique morto em cena."] },
+      { n: "Descer", t: 90, r: "Deitado, deixe a respiração voltar sozinha. Solte o maxilar e os punhos.", rp: "Desça até sentar no chão. Deixe a respiração voltar sozinha. Solte o maxilar e os punhos.", p: ["O corpo ainda está quente. Deixe a respiração voltar.", "Solte os punhos. Solte o maxilar."], pp: ["Desça até sentar no chão. Deixe a respiração voltar.", "Solte os punhos. Solte o maxilar."] }
+    ] },
+  lamento: { nome: "Lamento", para: "Tristeza, luto, saudade, peso parado, vontade de chorar que não sai.",
+    texto: "Na tragédia antiga, havia momentos em que o coro e os atores choravam juntos, em canto: o lamento era parte da peça. No sertão, as incelências, cantos de velório, guardam a mesma ideia. Aqui não é preciso ficar melhor: só deixar o corpo dizer.",
+    parada: false, cortinaPropria: [{ n: "Cortina", t: 120, r: "Deite de lado, uma mão no peito. Não precisa estar melhor. Só descanse.", p: ["Deite de lado. Uma mão no peito.", "Não precisa estar melhor. Só descanse."] }],
+    fases: [
+      { n: "Deixar pesar", t: 120, r: "Em pé ou sentado, deixe a cabeça, os ombros e os braços pesarem. Balance devagar de um lado para o outro.", p: ["Lamento. Deixe o corpo pesar o quanto ele quiser.", "Balance devagar, de um lado para o outro."] },
+      { n: "O canto", t: 180, r: "Deixe sair um som de boca fechada. Abra num \"ô\" comprido. Deixe o balanço crescer. Mãos onde quiserem. Se o choro vier, deixe.", p: ["Deixe sair um som, de boca fechada.", "Abra num ô comprido. Deixe ele subir e descer.", "Se vier o choro, ele é bem-vindo aqui.", "Pode ajoelhar, se o corpo pedir."] },
+      { n: "Embalar", t: 120, r: "Sente e abrace os joelhos. Embale-se para frente e para trás. Cantarole baixinho, ou fique em silêncio.", p: ["Sente e abrace os joelhos.", "Embale-se, devagar, como se embala alguém.", "Cantarole baixinho, ou só respire."] }
+    ] }
+};
+
+const TEXTO_COXIA = "Antes de entrar em cena, todo ator passa pela coxia. É escuro, apertado, e ninguém vê o que você faz ali. Aqui não há plateia, nem agora nem depois: este teatro nunca estreia. Você só ensaia. E ensaiar é poder errar quantas vezes quiser.";
+const TEXTO_PASSAGEM = "Você saiu da coxia. As trilhas estão abertas. A estreia continua não existindo: só o ensaio, todo dia.";
+const TRILHAS = ["Figurino", "Luz", "Cenário", "Contrarregra", "Máscaras", "Trilha sonora", "Rubricas impossíveis", "Trupe"];
+const FATOR = { curta: 0.6, padrao: 1, longa: 1.5 };
+const NOME_DUR = { curta: "curta", padrao: "padrão", longa: "longa" };
+
+/* ================= ESTADO ================= */
+const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1;
+const KEY = 'coxia-v1';
+const AJ0 = { conducao: 'ponto', voz: '', taxa: 1, volSino: 0.8, volTambor: 0.6, volVoz: 1, duracao: 'padrao', lembrete: true, grafico: false, aparencia: 'escuro', intervalo: 15, boasVindas: false, regrasBriga: false, coxiaPulada: false, cortinaVez: 0 };
+let E = carregar();
+function carregar() {
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.ajustes) return { ajustes: { ...AJ0, ...o.ajustes }, sessoes: o.sessoes || [], progresso: o.progresso || {}, marcacoes: o.marcacoes || [] }; } catch (e) { }
+  return { ajustes: { ...AJ0 }, sessoes: [], progresso: {}, marcacoes: [] };
+}
+function salvar() { try { localStorage.setItem(KEY, JSON.stringify(E)); } catch (e) { } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = s => document.querySelector(s);
+const vezes = id => (E.progresso[id] || {}).n || 0;
+const coxiaFeitas = () => COXIA.filter(p => vezes(p.id) > 0).length;
+const coxiaConcluida = () => E.ajustes.coxiaPulada || coxiaFeitas() >= 6;
+const dataCurta = iso => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+/* ================= ÁUDIO, VOZ, TELA ================= */
+let AC = null;
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function sino(n = 1, suave = false) {
+  const a = ac(); if (!a) return; const v = E.ajustes.volSino * (suave ? 0.55 : 1); if (v <= 0) return;
+  for (let i = 0; i < n; i++) {
+    const t0 = a.currentTime + 0.05 + i * 0.85;
+    [[1, 1], [2.0, .45], [3.01, .22], [4.2, .1]].forEach(([m, g]) => {
+      const o = a.createOscillator(), G = a.createGain(); o.type = 'sine'; o.frequency.value = (suave ? 392 : 523.25) * m;
+      G.gain.setValueAtTime(0.0001, t0); G.gain.exponentialRampToValueAtTime(Math.max(0.0002, v * g * 0.35), t0 + 0.012); G.gain.exponentialRampToValueAtTime(0.0001, t0 + (suave ? 3 : 2.4));
+      o.connect(G); G.connect(a.destination); o.start(t0); o.stop(t0 + 3.1);
+    });
+  }
+}
+function batida() {
+  const a = ac(); if (!a) return; const v = E.ajustes.volTambor; if (v <= 0) return; const t = a.currentTime;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+  g.gain.setValueAtTime(v * 0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.3);
+}
+const temVoz = () => 'speechSynthesis' in window;
+function vozesPt() { return temVoz() ? speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)) : []; }
+function falar(txt, cancelar) {
+  if (!txt || E.ajustes.conducao !== 'ponto' || !temVoz()) return;
+  if (cancelar) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR';
+  const vs = vozesPt(); const v = vs.find(x => x.voiceURI === E.ajustes.voz) || vs.find(x => /BR/i.test(x.lang)) || vs[0];
+  if (v) u.voice = v; u.rate = E.ajustes.taxa; u.volume = E.ajustes.volVoz; speechSynthesis.speak(u);
+}
+function destravarAudio() { ac(); if (temVoz()) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }
+let WL = null;
+async function manterAcesa() { try { if ('wakeLock' in navigator) WL = await navigator.wakeLock.request('screen'); } catch (e) { } }
+function soltarTela() { try { WL && WL.release(); } catch (e) { } WL = null; }
+document.addEventListener('visibilitychange', () => { if (S && document.visibilityState === 'visible') manterAcesa(); });
+if (temVoz()) speechSynthesis.onvoiceschanged = () => { if (aba === 'ajustes' && !S) render(); };
+
+/* ================= MONTAGEM DE SESSÕES ================= */
+const escala = (t, f) => Math.max(15, Math.round(t * f / 15) * 15);
+function fase(f, dur, grupo, extra = {}) {
+  const parada = extra.parada;
+  const r = parada && f.rp ? f.rp : f.r;
+  const p = parada && f.pp ? f.pp : f.p;
+  const cues = [];
+  (p || []).forEach((x, i, arr) => {
+    if (typeof x === 'string') cues.push({ at: Math.round(i * dur / arr.length), fala: x });
+    else cues.push({ at: Math.round(x.at * dur / f.t), fala: x.f });
+  });
+  if (f.gen) cues.push(...f.gen(dur).map(c => ({ ...c, at: c.at + (p && p.length ? 4 : 0) })).filter(c => c.at < dur));
+  cues.sort((a, b) => a.at - b.at);
+  return { tipo: 'fase', n: f.n, grupo, dur, r, cues, tambor: f.tambor || null, ...extra };
+}
+function cortinaDaVez() { const i = E.ajustes.cortinaVez % CORTINAS.length; E.ajustes.cortinaVez++; salvar(); return CORTINAS[i]; }
+function fasesFixar(primeiraFala) { return FIXAR.map((f, i) => fase(i === 0 && primeiraFala ? { ...f, p: [primeiraFala] } : f, f.t, 'Fixar marcação')); }
+function marcarSinos(segs) {
+  const ic = segs.findIndex(s => s.cortina);
+  segs.forEach((s, i) => { if (s.tipo === 'fase') { s.sinos = s.cortina && i === ic ? 3 : 1; s.suave = !!s.cortina; } });
+  if (ic > 0) { for (let j = ic - 1; j >= 0; j--) if (segs[j].tipo === 'fase') { segs[j].sinos = 2; break; } }
+}
+function montarPratica(id, dur) {
+  const P = PRAT[id], fat = FATOR[dur], segs = [{ tipo: 'antes' }];
+  TERCEIRO.forEach(f => segs.push(fase(f, dur === 'curta' ? f.tc : f.t, 'Terceiro sinal')));
+  P.fases.forEach(f => segs.push(fase(f, escala(f.t, fat), P.nome)));
+  if (P.fixa === 'sim') { segs.push(...fasesFixar(P.fixarFala)); segs.push({ tipo: 'nome' }); }
+  if (P.fixa === 'opcional') segs.push({ tipo: 'perguntaFixar' });
+  cortinaDaVez().forEach(f => segs.push(fase(f, f.t, 'Cortina', { cortina: true })));
+  segs.push({ tipo: 'depois' }, { tipo: 'fim' });
+  marcarSinos(segs);
+  return { tipo: 'pratica', id, titulo: P.nome, dur, segs, reg: { id: uid(), data: new Date().toISOString(), tipo: 'pratica', pratica: id, duracao: dur, marcacoes: [] } };
+}
+function montarEmergencia(porta, dur, parada, intensidade) {
+  const D = PORTAS[porta], fat = FATOR[dur], segs = [];
+  D.fases.forEach(f => { if (parada && f.semParada) return; segs.push(fase(f, escala(f.t, fat), D.nome, { parada })); });
+  const cort = D.cortinaPropria || CORTINAS[D.cortina];
+  cort.forEach(f => segs.push(fase(f, f.t, 'Cortina', { cortina: true })));
+  segs.push({ tipo: 'depoisEmerg' }, { tipo: 'ponte' }, { tipo: 'fim' });
+  marcarSinos(segs);
+  return { tipo: 'emergencia', porta, titulo: D.nome, dur, segs, reg: { id: uid(), data: new Date().toISOString(), tipo: 'emergencia', porta, duracao: dur, parada: !!parada, antes: { intensidade }, marcacoes: [] } };
+}
+function montarRepassar(lista) {
+  const t = E.ajustes.intervalo;
+  const segs = lista.map((m, i) => ({ tipo: 'fase', n: m.nome, grupo: `Repassar · ${i + 1} de ${lista.length}`, dur: t, r: m.como || '', cues: [{ at: 0, fala: m.nome }], sinos: 1, suave: true }));
+  segs.push({ tipo: 'fim' });
+  return { tipo: 'repassar', titulo: 'Repassar', segs, reg: null };
+}
+const minutos = segs => Math.round(segs.filter(s => s.tipo === 'fase').reduce((a, s) => a + s.dur, 0) / 60 + 0.5);
+
+/* ================= MOTOR DA SESSÃO ================= */
+let S = null, TIMER = null;
+const el = () => S.acum + (S.pausado ? 0 : (performance.now() - S.t0) / 1000 * VEL);
+function abrirSessao(sess) {
+  destravarAudio();
+  S = { ...sess, i: -1, pausado: false };
+  $('#sessao').classList.add('on'); document.body.style.overflow = 'hidden';
+  manterAcesa();
+  proximo();
+  clearInterval(TIMER); TIMER = setInterval(tick, 50);
+}
+function fecharSessao() {
+  clearInterval(TIMER); TIMER = null; if (temVoz()) speechSynthesis.cancel(); soltarTela();
+  S = null; $('#sessao').classList.remove('on'); $('#sessao').innerHTML = ''; document.body.style.overflow = ''; render();
+}
+function proximo() { if (!S) return; S.i++; if (S.i >= S.segs.length) return fecharSessao(); entrar(); }
+function entrar() {
+  const seg = S.segs[S.i];
+  if (seg.tipo === 'fase') {
+    S.t0 = performance.now(); S.acum = 0; S.ci = 0; S.pausado = false; S.ultBatida = 0;
+    if (temVoz()) speechSynthesis.cancel();
+    sino(seg.sinos || 1, seg.suave);
+    renderFase(seg);
+  } else renderForm(seg);
+}
+function tick() {
+  if (!S) return; const seg = S.segs[S.i]; if (!seg || seg.tipo !== 'fase' || S.pausado) return;
+  const t = el();
+  while (S.ci < seg.cues.length && seg.cues[S.ci].at <= t) dispararCue(seg.cues[S.ci++]);
+  if (seg.tambor) {
+    const [b0, b1] = seg.tambor, bpm = b0 + (b1 - b0) * Math.min(1, t / seg.dur), now = performance.now();
+    if (now - S.ultBatida >= 60000 / bpm) { S.ultBatida = now; batida(); }
+  }
+  const rest = Math.max(0, seg.dur - t);
+  const te = $('#s-tempo'); if (te) te.textContent = `${Math.floor(rest / 60)}:${String(Math.floor(rest % 60)).padStart(2, '0')}`;
+  const pr = $('#s-prog'); if (pr) pr.style.width = `${Math.min(100, t / seg.dur * 100)}%`;
+  if (t >= seg.dur) proximo();
+}
+function dispararCue(c) {
+  if (c.sino) sino(1, true);
+  falar(c.fala, false);
+  const mostrar = c.card || (E.ajustes.conducao === 'rubrica' && c.sino ? c.fala : null);
+  if (mostrar) { const cd = $('#s-card'); if (cd) { cd.textContent = mostrar; cd.style.opacity = 1; clearTimeout(S.cardT); S.cardT = setTimeout(() => { const x = $('#s-card'); if (x) x.style.opacity = 0.35; }, 3500); } }
+}
+function pausar() {
+  if (!S) return;
+  if (S.pausado) { S.t0 = performance.now(); S.pausado = false; if (temVoz()) speechSynthesis.resume(); }
+  else { S.acum = el(); S.pausado = true; if (temVoz()) speechSynthesis.pause(); }
+  const b = $('#s-pausa'); if (b) b.textContent = S.pausado ? '▶' : '⏸';
+}
+function cortinaAgora() {
+  const ic = S.segs.findIndex(s => s.cortina);
+  if (ic < 0 || S.i >= ic) return;
+  S.i = ic; entrar();
+}
+function sair() {
+  if (S.tipo === 'repassar' || S.concluida) return fecharSessao();
+  if (!confirm('Encerrar o ensaio agora? Ele fica no diário como interrompido.')) return;
+  if (S.reg) { S.reg.interrompida = true; E.sessoes.push(S.reg); salvar(); }
+  fecharSessao();
+}
+function trocarConducao() { E.ajustes.conducao = E.ajustes.conducao === 'ponto' ? 'rubrica' : 'ponto'; salvar(); if (temVoz() && E.ajustes.conducao === 'rubrica') speechSynthesis.cancel(); const b = $('#s-cond'); if (b) b.textContent = rotCond(); }
+const rotCond = () => E.ajustes.conducao === 'ponto' ? 'Ponto · voz' : 'Rubrica · sinos';
+
+function topo() { return `<div class="s-topo"><button onclick="sair()" aria-label="Encerrar">✕</button><span>${esc(S.titulo)}</span><button id="s-cond" onclick="trocarConducao()">${rotCond()}</button></div>`; }
+function renderFase(seg) {
+  const temCortina = S.segs.some(s => s.cortina) && !seg.cortina;
+  $('#sessao').innerHTML = `${topo()}
+  <div class="s-centro" id="s-centro">
+    <div class="s-grupo">${esc(seg.grupo)}</div>
+    <div class="s-nome">${esc(seg.n)}</div>
+    <div class="s-card" id="s-card"></div>
+    <div class="s-rub" id="s-rub">${esc(seg.r)}</div>
+    <div class="s-tempo" id="s-tempo"></div>
+    <div class="s-prog"><i id="s-prog" style="width:0"></i></div>
+  </div>
+  <div class="s-ctrl">
+    <button id="s-pausa" onclick="pausar()" aria-label="Pausar">⏸</button>
+    <button onclick="proximo()" aria-label="Pular fase">⏭</button>
+    ${temCortina ? '<button class="vinho" onclick="cortinaAgora()">Cortina</button>' : '<span style="min-width:64px"></span>'}
+  </div>`;
+  const mostrarRub = () => { const r = $('#s-rub'); if (!r) return; r.classList.remove('apagado'); clearTimeout(S.rubT); S.rubT = setTimeout(() => { const x = $('#s-rub'); if (x) x.classList.add('apagado'); }, 8000); };
+  $('#s-centro').onclick = mostrarRub; mostrarRub(); tick();
+}
+
+function sugestoesNome(n = 3) { const usados = new Set(E.marcacoes.map(m => m.nome.toLowerCase())); return sortear(NOMES.filter(x => !usados.has(x.toLowerCase())), n); }
+function deslizador(id, rot, v = 5) { return `<div><div style="display:flex;justify-content:space-between"><span>${rot}</span><b id="${id}-v">${v}</b></div><input type="range" min="0" max="10" step="1" value="${v}" id="${id}" oninput="document.getElementById('${id}-v').textContent=this.value"></div>`; }
+function renderForm(seg) {
+  const box = $('#sessao'); if (temVoz()) speechSynthesis.cancel();
+  const corpo = h => { box.innerHTML = `${topo()}<div class="s-form">${h}</div>`; };
+  if (seg.tipo === 'antes') {
+    corpo(`<h2>Antes de abrir a cortina</h2><p class="mut">Como o corpo está agora?</p>
+      ${deslizador('f-en', 'Energia')}${deslizador('f-te', 'Tensão')}
+      <button class="pri" id="f-ok">Começar</button><button class="link" id="f-pula">pular</button>`);
+    $('#f-ok').onclick = () => { S.reg.antes = { energia: +$('#f-en').value, tensao: +$('#f-te').value }; proximo(); };
+    $('#f-pula').onclick = proximo;
+  } else if (seg.tipo === 'nome') {
+    let sug = sugestoesNome(), esc1 = sug[0];
+    const origem = S.tipo === 'pratica' ? `Coxia · ${PRAT[S.id].nome}` : PORTAS[S.porta].nome;
+    const desenha = () => {
+      const nv = $('#f-nome') ? $('#f-nome').value : '', cv = $('#f-como') ? $('#f-como').value : '';
+      corpo(`<div class="rot">Nova marcação</div><h2>Que nome ela tem?</h2>
+        <div class="chips">${sug.map(n => `<button class="chip ${n === esc1 ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip" id="f-outros">outros ↻</button></div>
+        <input type="text" id="f-nome" placeholder="ou escreva o seu">
+        <div class="mut peq">Como se faz (opcional)</div><input type="text" id="f-como" placeholder="braços abertos, um pé só">
+        <div class="mut peq">Nasceu em: ${esc(origem)} · ${dataCurta(new Date())}</div>
+        <button class="pri" id="f-ok">Guardar</button><button class="link" id="f-nao">não guardar</button>`);
+      $('#f-nome').value = nv; $('#f-como').value = cv;
+      box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { esc1 = b.dataset.n; desenha(); });
+      $('#f-outros').onclick = () => { sug = sugestoesNome(); esc1 = sug[0]; desenha(); };
+      $('#f-ok').onclick = () => {
+        const nome = $('#f-nome').value.trim() || esc1;
+        const m = { id: uid(), nome, como: $('#f-como').value.trim(), origem, pratica: S.id || S.porta, data: new Date().toISOString() };
+        E.marcacoes.push(m); if (S.reg) S.reg.marcacoes.push(m.id); salvar(); toast(`Marcação "${nome}" guardada`); proximo();
+      };
+      $('#f-nao').onclick = proximo;
+    };
+    desenha();
+  } else if (seg.tipo === 'perguntaFixar') {
+    corpo(`<h2>Fixar?</h2><p class="mut">Esse gesto lento pode virar marcação. Quer fixá-lo?</p><button class="pri" id="f-sim">Sim, fixar</button><button id="f-nao">Não, seguir para a cortina</button>`);
+    falar('Esse gesto lento pode virar marcação. Quer fixá-lo?', true);
+    $('#f-sim').onclick = () => { S.segs.splice(S.i + 1, 0, ...fasesFixar('Esse gesto lento vai virar marcação. Comece por ele.'), { tipo: 'nome' }); proximo(); };
+    $('#f-nao').onclick = proximo;
+  } else if (seg.tipo === 'depois') {
+    corpo(`<h2>Depois da cortina</h2>${deslizador('f-en', 'Energia', S.reg.antes ? S.reg.antes.energia : 5)}${deslizador('f-te', 'Tensão', S.reg.antes ? S.reg.antes.tensao : 5)}
+      <input type="text" id="f-pal" placeholder="Uma palavra (opcional)" maxlength="40"><button class="pri" id="f-ok">Guardar no diário</button>`);
+    $('#f-ok').onclick = () => { S.reg.depois = { energia: +$('#f-en').value, tensao: +$('#f-te').value }; S.reg.palavra = $('#f-pal').value.trim(); concluir(); proximo(); };
+  } else if (seg.tipo === 'depoisEmerg') {
+    corpo(`<h2>Depois da cortina</h2><p class="mut">E agora, quanto está?</p>${deslizador('f-in', 'Intensidade', S.reg.antes.intensidade)}
+      <input type="text" id="f-pal" placeholder="Uma palavra (opcional)" maxlength="40"><button class="pri" id="f-ok">Guardar no diário</button>`);
+    $('#f-ok').onclick = () => { S.reg.depois = { intensidade: +$('#f-in').value }; S.reg.palavra = $('#f-pal').value.trim(); concluir(); proximo(); };
+  } else if (seg.tipo === 'ponte') {
+    corpo(`<h2>Sobrou alguma coisa?</h2><p class="mut">Se ficou algo no corpo, você pode fixá-lo como marcação. Ela guarda de onde veio.</p><button class="pri" id="f-sim">Fixar uma marcação</button><button id="f-nao">Não, obrigado</button>`);
+    $('#f-sim').onclick = () => { const fs = fasesFixar('Sobrou alguma coisa no corpo? Um gesto, um peso, um jeito de estar. Comece por ele.'); fs.forEach(f => { f.sinos = 1; f.suave = true; }); S.segs.splice(S.i + 1, 0, ...fs, { tipo: 'nome' }); proximo(); };
+    $('#f-nao').onclick = proximo;
+  } else if (seg.tipo === 'fim') {
+    corpo(`<h2>${S.tipo === 'repassar' ? 'Repertório repassado.' : 'Ensaio encerrado.'}</h2>
+      ${S.abriuCoxia ? `<div class="cartao" style="background:#1e1d1b;border-color:#3a3936"><p style="margin:0">${TEXTO_PASSAGEM}</p></div>` : ''}
+      <button class="pri" id="f-ok">Voltar ao palco</button>`);
+    if (S.tipo !== 'repassar') sino(1, true);
+    $('#f-ok').onclick = fecharSessao;
+  }
+}
+function concluir() {
+  if (!S.reg || S.concluida) return;
+  S.concluida = true; const antes = coxiaConcluida();
+  E.sessoes.push(S.reg);
+  if (S.tipo === 'pratica') { const p = E.progresso[S.id] || { n: 0 }; p.n++; p.ult = S.reg.data; E.progresso[S.id] = p; }
+  salvar();
+  if (!antes && coxiaConcluida()) S.abriuCoxia = true;
+}
+
+/* ================= EMERGÊNCIA (entrada) ================= */
+function abrirPorta(porta) {
+  destravarAudio();
+  const D = PORTAS[porta]; let dur = E.ajustes.duracao, parada = false, inten = 6;
+  const box = $('#sessao'); box.classList.add('on'); document.body.style.overflow = 'hidden';
+  const primeira = porta === 'briga' && !E.ajustes.regrasBriga;
+  const desenha = () => {
+    box.innerHTML = `<div class="s-topo"><button id="p-x" aria-label="Fechar">✕</button><span>${esc(D.nome)}</span><span></span></div>
+    <div class="s-form">
+      <h2>${esc(D.nome)}</h2><p class="mut" style="margin:0">${esc(D.texto)}</p>
+      ${D.regras ? (primeira ? `<div class="cartao" style="background:#1e1d1b;border-color:#5F5E5A"><div class="rot" style="color:#EF9F27">Regras de cena</div><ul style="margin:6px 0 0;padding-left:18px">${D.regras.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : `<p class="peq mut">Regras de cena: golpes no ar, longe de tudo, adversário de mentira.</p>`) : ''}
+      ${deslizador('p-in', 'Quanto está agora?', inten)}
+      <div><div class="mut peq">Duração</div><div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === dur ? 'on' : ''}" data-d="${d}">${NOME_DUR[d]}</button>`).join('')}</div></div>
+      ${D.parada ? `<label class="op"><input type="checkbox" id="p-par" ${parada ? 'checked' : ''}> Versão parada (pés no chão)</label>` : ''}
+      <div class="mut peq" id="p-min"></div>
+      <button class="pri" id="p-ok">${primeira ? 'Entendi. Começar' : 'Começar'}</button>
+    </div>`;
+    const atualiza = () => { $('#p-min').textContent = `cerca de ${minutos(montarEmergencia(porta, dur, parada, 0).segs)} minutos`; };
+    $('#p-x').onclick = () => { box.classList.remove('on'); box.innerHTML = ''; document.body.style.overflow = ''; };
+    $('#p-in').addEventListener('input', e => { inten = +e.target.value; });
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dur = b.dataset.d; desenha(); });
+    if ($('#p-par')) $('#p-par').onchange = e => { parada = e.target.checked; atualiza(); };
+    atualiza();
+    $('#p-ok').onclick = () => { if (primeira) { E.ajustes.regrasBriga = true; salvar(); } abrirSessao(montarEmergencia(porta, dur, parada, inten)); };
+  };
+  desenha();
+}
+document.querySelectorAll('#faixa button').forEach(b => b.onclick = () => abrirPorta(b.dataset.porta));
+
+/* ================= ABAS ================= */
+let aba = 'palco', durHoje = null;
+document.querySelectorAll('nav.abas button').forEach(b => b.onclick = () => { aba = b.dataset.aba; render(); scrollTo(0, 0); });
+function proximaCoxia() {
+  if (!coxiaConcluida()) return COXIA.find(p => vezes(p.id) === 0) || COXIA[0];
+  return [...COXIA].sort((a, b) => (vezes(a.id) - vezes(b.id)) || ((E.progresso[a.id]?.ult || '') < (E.progresso[b.id]?.ult || '') ? -1 : 1))[0];
+}
+function render() {
+  document.body.classList.toggle('claro', E.ajustes.aparencia === 'claro');
+  document.querySelectorAll('nav.abas button').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba || (aba === 'ajustes' && b.dataset.aba === 'palco')));
+  const m = $('#main');
+  if (!E.ajustes.boasVindas) return boasVindas();
+  if (aba === 'palco') m.innerHTML = vPalco();
+  else if (aba === 'trilhas') m.innerHTML = vTrilhas();
+  else if (aba === 'repertorio') m.innerHTML = vRepertorio();
+  else if (aba === 'diario') m.innerHTML = vDiario();
+  else if (aba === 'ajustes') m.innerHTML = vAjustes();
+  ligar();
+}
+function segsSimulados(id, dur) { const v = E.ajustes.cortinaVez; const s = montarPratica(id, dur); E.ajustes.cortinaVez = v; salvar(); return s.segs; }
+function vPalco() {
+  const P = proximaCoxia(); const dur = durHoje || E.ajustes.duracao;
+  const min = minutos(segsSimulados(P.id, dur));
+  const ultima = E.marcacoes[E.marcacoes.length - 1];
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><span class="rot">Ensaio de hoje</span><button class="link" data-ir="ajustes">⚙ ajustes</button></div>
+  <div class="cartao">
+    <div class="rot">Coxia · ${coxiaConcluida() ? 'repetir' : `${coxiaFeitas()} de 6 para abrir as trilhas`}</div>
+    <h2 style="font-size:26px">${esc(P.nome)}</h2>
+    <div class="mut">${esc(P.resumo)}</div>
+    <div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === dur ? 'on' : ''}" data-dur="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
+    <div class="mut peq" style="margin-bottom:12px">cerca de ${min} minutos${P.fixa === 'sim' ? ' · cria uma marcação' : ''}</div>
+    <button class="pri" style="width:100%;padding:14px" data-abrir="${P.id}">▶ Abrir a cortina</button>
+  </div>
+  <button class="link" data-ir="trilhas">outra prática ›</button>
+  ${coxiaConcluida() ? `<p class="peq mut">As oito trilhas chegam na próxima etapa do protótipo. Enquanto isso, repita a Coxia e use as portas de emergência.</p>` : ''}
+  <div class="grade2" style="margin-top:14px">
+    <button data-breve="bau" class="${coxiaConcluida() ? '' : 'cad'}">Baú de cena</button>
+    <button data-breve="direcao">Conduzir um grupo</button>
+  </div>
+  ${E.ajustes.lembrete && ultima ? `<p class="peq mut" style="margin-top:18px">Última marcação: <b>${esc(ultima.nome)}</b> · ${dataCurta(ultima.data)} · <button class="link" data-repassar="3">repassar</button></p>` : ''}`;
+}
+function vTrilhas() {
+  const feitas = coxiaFeitas(), conc = coxiaConcluida();
+  return `<div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Coxia</h2><span class="peq" style="color:var(--amb)">${conc ? 'concluída' : `${feitas} de 6`}</span></div>
+    <div>${COXIA.map(p => `<i class="bol ${vezes(p.id) ? 'f' : ''}" style="margin:0 4px 0 0"></i>`).join('')}</div>
+    ${COXIA.map(p => `<div class="linha toque" data-ficha="${p.id}"><span>${esc(p.nome)}${p.fixa === 'sim' ? ' <span class="peq mut">· marcação</span>' : ''}</span><span class="peq mut">${vezes(p.id) ? `${vezes(p.id)}×` : ''} ›</span></div>`).join('')}
+  </div>
+  <div class="rot" style="margin-top:18px">Trilhas</div>
+  ${TRILHAS.map(t => `<div class="linha cad"><span>${t}</span><span class="peq">${conc ? 'Etapa 2' : 'fechada'}</span></div>`).join('')}
+  <div class="linha cad"><span>Dramaturgia</span><span class="peq">fechada · ${E.marcacoes.length} de 10 marcações</span></div>
+  <p class="peq mut">${conc ? 'As trilhas estão abertas no desenho, mas o conteúdo chega na Etapa 2 do protótipo.' : 'As trilhas se abrem quando você fizer 6 das 8 práticas da Coxia.'}</p>`;
+}
+function abrirFicha(id) {
+  const P = PRAT[id]; let dur = E.ajustes.duracao;
+  const f = document.createElement('div'); f.className = 'folha';
+  const desenha = () => {
+    const segs = segsSimulados(id, dur); const fat = FATOR[dur];
+    const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    f.innerHTML = `<div><div class="rot">Coxia</div><h2 style="font-size:26px">${esc(P.nome)}</h2><p class="mut">${esc(P.resumo)}</p>
+      ${P.fases.map(x => `<div class="linha"><span>${esc(x.n)}</span><span class="peq mut">${mmss(escala(x.t, fat))}</span></div>`).join('')}
+      ${P.cuidados ? `<p class="peq"><b>Cuidados:</b> ${esc(P.cuidados)}</p>` : ''}
+      <p class="peq mut"><b>Em grupo:</b> ${esc(P.grupo)}</p>
+      <div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === dur ? 'on' : ''}" data-d="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
+      <p class="peq mut">Sessão completa: cerca de ${minutos(segs)} minutos (com Terceiro sinal${P.fixa === 'sim' ? ', marcação' : ''} e Cortina).</p>
+      <button class="pri" style="width:100%;padding:14px" id="fi-ok">▶ Abrir a cortina</button>
+      <button class="link" id="fi-x" style="margin-top:10px">fechar</button></div>`;
+    f.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dur = b.dataset.d; desenha(); });
+    f.querySelector('#fi-ok').onclick = () => { f.remove(); abrirSessao(montarPratica(id, dur)); };
+    f.querySelector('#fi-x').onclick = () => f.remove();
+  };
+  f.onclick = e => { if (e.target === f) f.remove(); };
+  desenha(); document.body.appendChild(f);
+}
+function vRepertorio() {
+  const ms = [...E.marcacoes].reverse();
+  return `<div class="chips"><span class="chip on">Marcações (${ms.length})</span><span class="chip cad">Cenas · Etapa 2</span><span class="chip cad">Peças · Etapa 3</span></div>
+  ${ms.length ? `<div class="grade2"><button data-repassar="3">▶ Últimas 3</button><button data-repassar="all">▶ Todas</button></div>
+  <p class="peq mut">Repassar: cada marcação é anunciada e dura ${E.ajustes.intervalo} s (muda nos ajustes).</p>` : `<div class="cartao"><p style="margin:0">Seu repertório ainda está vazio. A primeira marcação nasce na prática <b>Estátuas</b> da Coxia.</p></div>`}
+  ${ms.map(m => `<div class="linha toque" data-marc="${m.id}"><div><div>${esc(m.nome)}</div>${m.como ? `<div class="peq mut">${esc(m.como)}</div>` : ''}<div class="peq mut">${esc(m.origem)} · ${dataCurta(m.data)}</div></div><span class="mut">›</span></div>`).join('')}`;
+}
+function editarMarcacao(id) {
+  const m = E.marcacoes.find(x => x.id === id); if (!m) return;
+  const f = document.createElement('div'); f.className = 'folha';
+  f.innerHTML = `<div><div class="rot">Marcação</div><p class="peq mut">${esc(m.origem)} · ${dataCurta(m.data)}</p>
+    <div class="mut peq">Nome</div><input type="text" id="em-n" value="${esc(m.nome)}">
+    <div class="mut peq" style="margin-top:10px">Como se faz</div><input type="text" id="em-c" value="${esc(m.como)}">
+    <div class="grade2" style="margin-top:16px"><button class="pri" id="em-ok">Guardar</button><button id="em-x">Cancelar</button></div>
+    <button class="link" id="em-del" style="margin-top:14px">apagar marcação</button></div>`;
+  f.onclick = e => { if (e.target === f) f.remove(); };
+  document.body.appendChild(f);
+  f.querySelector('#em-ok').onclick = () => { m.nome = f.querySelector('#em-n').value.trim() || m.nome; m.como = f.querySelector('#em-c').value.trim(); salvar(); f.remove(); render(); };
+  f.querySelector('#em-x').onclick = () => f.remove();
+  f.querySelector('#em-del').onclick = () => { if (confirm(`Apagar a marcação "${m.nome}"? Não dá para desfazer.`)) { E.marcacoes = E.marcacoes.filter(x => x.id !== id); salvar(); f.remove(); render(); } };
+}
+let filtroDiario = 'todas';
+function vDiario() {
+  let ss = [...E.sessoes].reverse();
+  if (filtroDiario === 'coxia') ss = ss.filter(s => s.tipo === 'pratica');
+  if (filtroDiario === 'emergencia') ss = ss.filter(s => s.tipo === 'emergencia');
+  if (filtroDiario === 'palavra') ss = ss.filter(s => s.palavra);
+  const nomeS = s => s.tipo === 'pratica' ? (PRAT[s.pratica]?.nome || s.pratica) : (PORTAS[s.porta]?.nome || s.porta);
+  const num = s => s.tipo === 'emergencia' ? (s.depois ? `intensidade ${s.antes.intensidade} → ${s.depois.intensidade}` : `intensidade ${s.antes.intensidade}`) : (s.antes && s.depois ? `energia ${s.antes.energia}→${s.depois.energia} · tensão ${s.antes.tensao}→${s.depois.tensao}` : '');
+  return `${E.ajustes.grafico ? vGrafico() : ''}
+  <div class="chips">${[['todas', 'Todas'], ['coxia', 'Coxia'], ['emergencia', 'Emergência'], ['palavra', 'Com palavra']].map(([k, r]) => `<button class="chip ${filtroDiario === k ? 'on' : ''}" data-filtro="${k}">${r}</button>`).join('')}</div>
+  ${ss.length ? ss.map(s => `<div class="linha"><div><div>${esc(nomeS(s))}${s.interrompida ? ' <span class="peq mut">· interrompido</span>' : ''}</div><div class="peq mut">${dataCurta(s.data)} · ${NOME_DUR[s.duracao] || ''}${num(s) ? ' · ' + num(s) : ''}</div></div>${s.palavra ? `<span style="font-family:var(--serif);color:var(--amb)">${esc(s.palavra)}</span>` : ''}</div>`).join('') : '<p class="mut">Nenhum ensaio aqui ainda.</p>'}`;
+}
+function vGrafico() {
+  const linhas = [], f1 = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  Object.entries(PORTAS).forEach(([k, D]) => {
+    const ss = E.sessoes.filter(s => s.porta === k && s.depois && !s.interrompida);
+    if (!ss.length) return;
+    const a = ss.reduce((x, s) => x + s.antes.intensidade, 0) / ss.length, d = ss.reduce((x, s) => x + s.depois.intensidade, 0) / ss.length;
+    linhas.push(`<div style="margin:8px 0"><div class="peq">${D.nome} <span class="mut">· ${ss.length} vez${ss.length > 1 ? 'es' : ''} · de ${f1(a)} para ${f1(d)}</span></div><div class="barra"><i style="width:${a * 10}%;opacity:.35"></i></div><div class="barra" style="margin-top:-6px"><i style="width:${d * 10}%"></i></div></div>`);
+  });
+  const ps = E.sessoes.filter(s => s.tipo === 'pratica' && s.antes && s.depois && !s.interrompida);
+  if (ps.length) {
+    const de = ps.reduce((x, s) => x + s.depois.energia - s.antes.energia, 0) / ps.length, dt = ps.reduce((x, s) => x + s.depois.tensao - s.antes.tensao, 0) / ps.length;
+    const sn = v => (v > 0 ? '+' : '') + f1(v);
+    linhas.push(`<div class="peq" style="margin-top:8px">Coxia <span class="mut">· ${ps.length} ensaio${ps.length > 1 ? 's' : ''} · energia ${sn(de)} · tensão ${sn(dt)} em média</span></div>`);
+  }
+  return `<div class="cartao"><div class="rot">Resumo</div>${linhas.length ? linhas.join('') : '<p class="peq mut" style="margin:6px 0 0">Ainda não há sessões completas para resumir.</p>'}</div>`;
+}
+function vAjustes() {
+  const A = E.ajustes, vs = vozesPt();
+  const rng = (id, rot, min, max, step, v) => `<div style="margin:10px 0"><div class="peq">${rot}</div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>Ajustes</h2><button class="link" data-ir="palco">voltar</button></div>
+  <div class="cartao"><div class="rot">Condução</div>
+    <label class="op"><input type="radio" name="cond" value="ponto" ${A.conducao === 'ponto' ? 'checked' : ''}> Ponto (a voz conduz)</label>
+    <label class="op"><input type="radio" name="cond" value="rubrica" ${A.conducao === 'rubrica' ? 'checked' : ''}> Rubrica (sinos e texto)</label>
+    ${temVoz() ? (vs.length ? `<div class="peq" style="margin-top:8px">Voz</div><select id="aj-voz">${vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === A.voz ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>` : '<p class="peq mut">Este aparelho não tem voz em português instalada. A Rubrica funciona normalmente.</p>') : '<p class="peq mut">Este navegador não tem síntese de voz.</p>'}
+    ${rng('aj-taxa', 'Velocidade da voz', 0.7, 1.3, 0.05, A.taxa)}
+    <button id="aj-ouvir">Ouvir um exemplo</button>
+  </div>
+  <div class="cartao"><div class="rot">Volumes</div>${rng('aj-vs', 'Sinos', 0, 1, 0.05, A.volSino)}${rng('aj-vt', 'Tambor', 0, 1, 0.05, A.volTambor)}${rng('aj-vv', 'Voz', 0, 1, 0.05, A.volVoz)}<button id="aj-sino">Tocar o sino</button></div>
+  <div class="cartao"><div class="rot">Ensaio</div>
+    <div class="peq">Duração preferida</div><div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === A.duracao ? 'on' : ''}" data-ajdur="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
+    ${rng('aj-int', `Tempo de cada marcação ao repassar: <b id="aj-int-v">${A.intervalo}</b> s`, 5, 30, 1, A.intervalo)}
+    <label class="op"><input type="checkbox" id="aj-lem" ${A.lembrete ? 'checked' : ''}> Lembrete de repassar a última marcação</label>
+    <label class="op"><input type="checkbox" id="aj-gra" ${A.grafico ? 'checked' : ''}> Mostrar resumo no Diário</label>
+    <label class="op"><input type="checkbox" id="aj-cla" ${A.aparencia === 'claro' ? 'checked' : ''}> Aparência clara (a sessão continua escura)</label>
+  </div>
+  <div class="cartao"><div class="rot">Ajuda</div>
+    <p class="peq">Cada sessão: <b>Terceiro sinal</b> (aquecimento) → a prática → às vezes <b>Fixar marcação</b> → <b>Cortina</b> (aterrissagem) → duas notas no diário. Durante a sessão: ⏸ pausa, ⏭ pula a fase, <b>Cortina</b> vai direto para o fim. Um sino troca a fase; dois avisam a última; três, suaves, fecham a cortina.</p>
+    <p class="peq">Cuide do corpo: tire objetos do chão, afaste-se de quinas, joelhos levemente dobrados, som de barriga sem forçar a garganta. Se doer, pare.</p>
+    <p class="peq mut">Estas práticas descarregam tensão do dia a dia. Não substituem cuidado profissional. Se você está em crise, com pensamentos de se ferir, ou se a prática traz algo forte demais, pare e procure ajuda. No Brasil, o CVV atende de graça, a qualquer hora, pelo telefone 188.</p>
+  </div>
+  <div class="cartao"><div class="rot">Seus dados</div><p class="peq mut">Tudo fica neste aparelho. Exporte para guardar ou levar para outro aparelho.</p>
+    <div class="grade2"><button id="aj-exp">Exportar</button><button id="aj-imp">Importar</button></div><input type="file" id="aj-arq" accept="application/json,.json" hidden>
+    ${!coxiaConcluida() ? '<button class="link" id="aj-pula" style="margin-top:12px">Já pratico: pular a Coxia</button>' : ''}
+    <br><button class="link" id="aj-zera" style="margin-top:6px">apagar tudo</button>
+  </div>
+  <p class="peq mut" style="text-align:center">Coxia · protótipo, etapa 1</p>`;
+}
+function ligar() {
+  const m = $('#main');
+  m.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { aba = b.dataset.ir; render(); scrollTo(0, 0); });
+  m.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => { durHoje = b.dataset.dur; render(); });
+  m.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => abrirSessao(montarPratica(b.dataset.abrir, durHoje || E.ajustes.duracao)));
+  m.querySelectorAll('[data-breve]').forEach(b => b.onclick = () => toast(b.dataset.breve === 'direcao' ? 'O modo Direção chega na Etapa 4 do protótipo.' : (coxiaConcluida() ? 'O Baú de cena chega na Etapa 2 do protótipo.' : 'O Baú de cena abre quando você sair da coxia.')));
+  m.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
+  m.querySelectorAll('[data-marc]').forEach(b => b.onclick = () => editarMarcacao(b.dataset.marc));
+  m.querySelectorAll('[data-repassar]').forEach(b => b.onclick = () => { const ms = b.dataset.repassar === 'all' ? E.marcacoes : E.marcacoes.slice(-3); if (ms.length) abrirSessao(montarRepassar(ms)); });
+  m.querySelectorAll('[data-filtro]').forEach(b => b.onclick = () => { filtroDiario = b.dataset.filtro; render(); });
+  if (aba !== 'ajustes') return;
+  const A = E.ajustes, s = () => salvar();
+  m.querySelectorAll('input[name=cond]').forEach(r => r.onchange = () => { A.conducao = r.value; s(); });
+  if ($('#aj-voz')) $('#aj-voz').onchange = e => { A.voz = e.target.value; s(); };
+  $('#aj-taxa').onchange = e => { A.taxa = +e.target.value; s(); };
+  $('#aj-ouvir').onclick = () => { destravarAudio(); const c = A.conducao; A.conducao = 'ponto'; falar('Segundo sinal. Ande pelo teatro vazio. Ele é todo seu.', true); A.conducao = c; };
+  $('#aj-vs').onchange = e => { A.volSino = +e.target.value; s(); };
+  $('#aj-vt').onchange = e => { A.volTambor = +e.target.value; s(); };
+  $('#aj-vv').onchange = e => { A.volVoz = +e.target.value; s(); };
+  $('#aj-sino').onclick = () => sino(1);
+  m.querySelectorAll('[data-ajdur]').forEach(b => b.onclick = () => { A.duracao = b.dataset.ajdur; durHoje = null; s(); render(); });
+  $('#aj-int').oninput = e => { $('#aj-int-v').textContent = e.target.value; };
+  $('#aj-int').onchange = e => { A.intervalo = +e.target.value; s(); };
+  $('#aj-lem').onchange = e => { A.lembrete = e.target.checked; s(); };
+  $('#aj-gra').onchange = e => { A.grafico = e.target.checked; s(); };
+  $('#aj-cla').onchange = e => { A.aparencia = e.target.checked ? 'claro' : 'escuro'; s(); render(); };
+  $('#aj-exp').onclick = () => { const b = new Blob([JSON.stringify(E, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `coxia-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $('#aj-imp').onclick = () => $('#aj-arq').click();
+  $('#aj-arq').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!o.ajustes || !Array.isArray(o.sessoes)) throw 0; if (!confirm('Substituir os dados deste aparelho pelos do arquivo?')) return; E = { ajustes: { ...AJ0, ...o.ajustes }, sessoes: o.sessoes, progresso: o.progresso || {}, marcacoes: o.marcacoes || [] }; salvar(); toast('Dados importados'); render(); } catch (x) { toast('Esse arquivo não parece ser da Coxia.'); } }; r.readAsText(f); };
+  if ($('#aj-pula')) $('#aj-pula').onclick = () => { if (confirm('Pular a Coxia e abrir as trilhas? As práticas da Coxia continuam disponíveis.')) { A.coxiaPulada = true; s(); render(); } };
+  $('#aj-zera').onclick = () => { if (confirm('Apagar repertório, diário, progresso e ajustes deste aparelho? Não dá para desfazer.')) { E = { ajustes: { ...AJ0 }, sessoes: [], progresso: {}, marcacoes: [] }; salvar(); aba = 'palco'; render(); } };
+}
+
+/* ================= PRIMEIRA ABERTURA ================= */
+function boasVindas(passo = 1) {
+  const m = $('#main'); $('#faixa').style.visibility = 'hidden';
+  if (passo === 1) {
+    m.innerHTML = `<div style="padding-top:12vh"><div class="rot">Coxia</div><h1 style="font-size:34px">Este é um teatro vazio.</h1><p class="mut">Não há plateia, nem agora nem depois. Aqui você só ensaia: com o corpo, com a voz, com o que vier.</p><button class="pri" id="bv-ok" style="margin-top:20px">Entrar</button></div>`;
+    $('#bv-ok').onclick = () => boasVindas(2);
+  } else if (passo === 2) {
+    const semVoz = !temVoz();
+    m.innerHTML = `<div style="padding-top:6vh"><h2>Como você quer ser conduzido?</h2>
+      <div class="cartao"><label class="op"><input type="radio" name="bv" value="ponto" ${E.ajustes.conducao === 'ponto' ? 'checked' : ''}> <b>Ponto</b></label><p class="peq mut" style="margin:0">Uma voz sopra as instruções, como o ponto escondido no palco. Dá para deixar o celular de lado.</p><button id="bv-ponto" style="margin-top:10px">Ouvir</button></div>
+      <div class="cartao"><label class="op"><input type="radio" name="bv" value="rubrica" ${E.ajustes.conducao === 'rubrica' ? 'checked' : ''}> <b>Rubrica</b></label><p class="peq mut" style="margin:0">Um texto curto aparece no começo de cada fase, e sinos marcam as trocas.</p><button id="bv-rub" style="margin-top:10px">Ouvir o sino</button></div>
+      <p class="peq mut" id="bv-aviso">${semVoz ? 'Este navegador não tem voz: a Rubrica será usada.' : 'Dá para trocar a qualquer momento, até no meio de uma sessão.'}</p>
+      <button class="pri" id="bv-ok">Continuar</button></div>`;
+    $('#bv-ponto').onclick = () => { destravarAudio(); const c = E.ajustes.conducao; E.ajustes.conducao = 'ponto'; falar('Primeiro sinal. Sacuda as mãos, como quem tira água delas.', true); E.ajustes.conducao = c; setTimeout(() => { if (!vozesPt().length) $('#bv-aviso').textContent = 'Não encontrei voz em português neste aparelho. Se não ouviu nada, escolha a Rubrica.'; }, 1500); };
+    $('#bv-rub').onclick = () => sino(1);
+    $('#bv-ok').onclick = () => { const v = document.querySelector('input[name=bv]:checked'); E.ajustes.conducao = semVoz ? 'rubrica' : (v ? v.value : 'ponto'); salvar(); boasVindas(3); };
+  } else {
+    m.innerHTML = `<div style="padding-top:10vh"><div class="rot">A coxia</div><p style="font-family:var(--serif);font-size:20px">${TEXTO_COXIA}</p><p class="peq mut">No alto da tela ficam três portas para os dias difíceis: Camarim, Briga e Lamento. Elas estão sempre abertas.</p><button class="pri" id="bv-ok">Ir para o palco</button></div>`;
+    $('#bv-ok').onclick = () => { E.ajustes.boasVindas = true; salvar(); $('#faixa').style.visibility = ''; render(); };
+  }
+}
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>
