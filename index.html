@@ -41,6 +41,7 @@ nav.abas button.ativa{color:var(--amb);font-weight:600}
 .linha.toque{cursor:pointer}
 .bol{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--amb);margin-left:4px}
 .bol.f{background:var(--amb)}
+.bol.x{border-color:var(--mut2);opacity:.5}
 .cad{opacity:.5}
 .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90%}
@@ -49,6 +50,7 @@ nav.abas button.ativa{color:var(--amb);font-weight:600}
 .barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 10px}
 .barra i{display:block;height:100%;background:var(--amb)}
 label.op{display:flex;align-items:center;gap:10px;padding:8px 0}
+.grande{font-family:var(--serif);font-size:26px;color:var(--amb);text-align:center;margin:8px 0}
 #sessao{position:fixed;inset:0;z-index:30;background:#0b0b0b;color:#F1EFE8;display:none;flex-direction:column;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
 #sessao.on{display:flex}
 #sessao button{color:#F1EFE8;border-color:#3a3936}
@@ -60,17 +62,16 @@ label.op{display:flex;align-items:center;gap:10px;padding:8px 0}
 #sessao .chip.on{background:#EF9F27;color:#412402}
 .s-topo{display:flex;justify-content:space-between;align-items:center;color:#888780;font-size:14px}
 .s-topo button{border:none;padding:6px 8px;color:#B4B2A9}
-.s-centro{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;cursor:pointer}
+.s-centro{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
 .s-grupo{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#B4B2A9}
 .s-nome{font-family:var(--serif);font-size:30px;line-height:1.2}
-.s-rub{max-width:420px;color:#D3D1C7;font-size:17px;transition:opacity 1.2s;min-height:3em}
-.s-rub.apagado{opacity:0}
-.s-card{font-family:var(--serif);font-size:34px;color:#EF9F27;min-height:1.3em;transition:opacity .6s}
+.s-rub{max-width:440px;color:#D3D1C7;font-size:17px;min-height:3em}
+.s-card{font-family:var(--serif);font-size:32px;line-height:1.2;color:#EF9F27;min-height:1.3em;max-width:440px}
 .s-tempo{font-size:34px;font-variant-numeric:tabular-nums;margin-top:10px}
 .s-prog{width:70%;height:3px;background:#3a3936;border-radius:2px}
 .s-prog i{display:block;height:3px;background:#EF9F27;border-radius:2px}
-.s-ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.s-ctrl button{min-width:64px;padding:12px 14px;font-size:20px;line-height:1}
+.s-ctrl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.s-ctrl button{min-width:58px;padding:12px 12px;font-size:20px;line-height:1}
 .s-ctrl button.vinho{font-size:16px}
 .s-form{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px;width:100%;margin:0 auto}
 .s-form h2{font-size:26px}
@@ -95,126 +96,394 @@ label.op{display:flex;align-items:center;gap:10px;padding:8px 0}
 
 <script>
 'use strict';
-/* ================= CONTEÚDO ================= */
+/* ================= UTILIDADES DE CONTEÚDO ================= */
+const sortear = (arr, n) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return n == null ? a : a.slice(0, n); };
+const seq = (dur, itens) => itens.map((it, i) => ({ at: Math.round(i * dur / itens.length), fala: it.fala, card: it.card || null, sino: i > 0 }));
+const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
+
 const NOMES = ["Maré","Garoa","Brasa","Raiz","Seixo","Neblina","Vendaval","Orvalho","Cipó","Redemoinho","Sereno","Relâmpago","Areia fina","Galho seco","Lua minguante","Pedra de rio","Garça","Siri","Tatu","Sabiá","Polvo","Vaga-lume","Coruja","Louva-a-deus","Cavalo-marinho","Formiga","Bicho-preguiça","Gato de telhado","Novelo","Pião","Lamparina","Bigorna","Cata-vento","Ioiô","Ampulheta","Sino rachado","Guarda-chuva","Chaleira","Âncora","Pipa","Peteca","Balança","Dobradiça","Carretel","Alçapão","Gambiarra","Ribalta","Bambolina","Pano rápido","Coxia escura","Refletor","Urdimento","Tropeço","Arrepio","Soluço","Suspiro","Cócegas","Cambalhota","Rodopio","Bocejo","Sobressalto","Faísca","Eco","Calafrio"];
+const LISTAS = {
+  figurinos: ["Botas de chumbo","Sapatilhas de seda","Capa ao vento","Armadura","Roupa encharcada","Vestido de cauda longa","Casaco apertado demais","Camisolão largo","Roupa de astronauta","Cartola e bengala","Luvas de boxe","Mochila de pedras","Patins","Nadadeiras","Terno engomado","Pés descalços na areia quente","Roupa de fumaça","Colete de penas"],
+  impossiveis: ["Casaco de abelhas","Sapato de nuvem","Chapéu de água","Luvas de espinho","Capa de vento","Calça de areia","Colete de gelo","Meias de mola","Cachecol de fogo","Vestido de vidro"],
+  luzes: ["Holofote","Penumbra","Luz de vela","Pôr do sol","Sol do meio-dia","Luar","Lanterna que procura você","Luz de geladeira de madrugada","Néon de bar","Luz debaixo d'água","Farol que gira","Relâmpagos","Luz de cinema saindo da tela","Primeiro raio da manhã"],
+  cenarios: ["Corredor estreito","Ponte que balança","Fundo do mar","Superfície da lua","Elevador lotado","Campo de trigo ao vento","Museu à noite","Telhado na chuva","Deserto ao meio-dia","Pântano","Gelo fino","Sala cheia de teias","Navio em tempestade","Biblioteca em silêncio","Escada rolante ao contrário"],
+  chaos: [["Gelo.", "Gelo"], ["Areia quente.", "Areia quente"], ["Lama até o joelho.", "Lama"], ["Cama elástica.", "Cama elástica"], ["Musgo macio.", "Musgo"], ["Vidro.", "Vidro"], ["Neve fofa.", "Neve"], ["Um chão que balança.", "Chão que balança"], ["Pedrinhas pontudas.", "Pedrinhas"]],
+  ares: [["O ar virou água.", "Água"], ["Virou mel.", "Mel"], ["Vento forte contra você.", "Vento contra"], ["Gravidade zero.", "Gravidade zero"], ["Ar parado e quente.", "Ar quente"], ["Ar cheio de penas.", "Penas"], ["Um ar que empurra para cima.", "Ar que sobe"]],
+  objetos: ["Balão de gás","Bola de chumbo","Fio de mel","Bolha de sabão gigante","Corda pesada","Peixe escorregadio","Caixa que não abre","Passarinho nas mãos","Bandeja cheia de copos","Pipa num dia de vento","Guarda-chuva virado","Novelo que desenrola","Panela quente","Carta importante","Espelho de mão","Balde cheio d'água"],
+  texturas: [["Algo grudento.", "Grudento"], ["Algo escorregadio.", "Escorregadio"], ["Algo frágil.", "Frágil"], ["Algo espinhoso.", "Espinhoso"], ["Algo muito quente.", "Muito quente"], ["Algo vivo.", "Vivo"], ["Algo gelado.", "Gelado"], ["Algo que pulsa.", "Pulsa"]],
+  rubricas: ["Sem tirar um pé do chão","Só com as mãos","Sem usar os braços","Sempre com três apoios no chão","De costas o tempo todo","Nunca ficar parado","Só em linha reta","Só na expiração","Como se o teto estivesse a um metro do chão","Com uma mão grudada na cabeça","Todo movimento começa no dedão do pé","Só três movimentos, repetidos","Câmera lentíssima","Dentro de um aquário","Como se o chão estivesse inclinado","Com um copo d'água cheio na cabeça","De olhos fechados","Olhos fechados, guiado só pelo tambor","Olhos fechados, uma mão sempre tocando algo"],
+  numeros: ["Equilibrista na corda bamba","Homem-forte","Domador de feras","Mágico","Malabarista","Atirador de facas (de mentira)","Homem-bala","Pernas de pau","Faquir","Ventríloquo","Palhaço da torta na cara","Mestre de cerimônias"],
+  onomatopeias: ["Bum","Tic-tac","Splash","Zzzz","Crec","Vrum","Pof","Fiu","Ploc","Zás","Nhec","Tchibum"],
+  desastres: [["A corda arrebentou.", "A corda arrebentou"], ["A fera fugiu.", "A fera fugiu"], ["A cartola está vazia.", "Cartola vazia"], ["A torta errou o alvo e acertou você.", "Torta na cara"], ["O peso caiu no seu pé.", "Peso no pé"], ["O pano do mágico enroscou.", "Pano enroscado"], ["A perna de pau quebrou.", "Perna de pau"], ["As bolas do malabarista sumiram.", "Bolas sumiram"]],
+  quedas: [["Desmaio de novela.", "Desmaio de novela"], ["Caiu de sono.", "Caiu de sono"], ["Derretendo como sorvete.", "Sorvete derretendo"], ["Árvore cortada… em câmera lenta.", "Árvore cortada"], ["Escorregou e sentou.", "Escorregou"]],
+  estrategias: ["Faça o contrário","Repita o erro","Só a metade","Mais devagar do que parece possível","Esqueça a última coisa","Comece pelo fim","O menor possível","Deixe o chão decidir","Feche os olhos por um momento","Faça como se fosse a primeira vez","Exagere o que já está acontecendo","Pare e espere"],
+  partes: ["As mãos","Os cotovelos","Os ombros","A cabeça","A coluna","O quadril","Os joelhos","Os pés","Os olhos","A respiração","O peito","A barriga"],
+  qualidades: ["Pesado","Leve","Rápido","Lento","Direto","Torto","Preso","Solto"],
+  niveis: ["Alto (na ponta dos pés)","Médio (em pé)","Chão"]
+};
+const OLHOS = new Set(["De olhos fechados", "Olhos fechados, guiado só pelo tambor", "Olhos fechados, uma mão sempre tocando algo"]);
+const TIPOS = [
+  { nome: "O Mandão", dica: "Peito e queixo na frente, lento, passos largos, ocupa tudo." },
+  { nome: "O Medroso", dica: "Ombros e joelhos, aos trancos, olhos rápidos, encosta na parede." },
+  { nome: "O Apaixonado", dica: "O coração vai na frente, flutua, suspira, anda em curvas." },
+  { nome: "O Esperto", dica: "O nariz vai na frente, rápido, de lado, pelas bordas." },
+  { nome: "O Velho Rabugento", dica: "Costas curvas, passos curtos, resmunga, o caminho mais curto." },
+  { nome: "O Sonhador", dica: "O alto da cabeça vai na frente, lento, olhar longe, erra o caminho." },
+  { nome: "O Desastrado", dica: "Os joelhos vão na frente, tudo atrasa, tropeça, esbarra em tudo (de mentira)." }
+];
 const INTENCOES = ["Entre atrasado.","Entre como quem é dono do teatro.","Entre como quem não quer ser visto.","Entre como quem acabou de receber uma ótima notícia.","Entre como quem carrega algo precioso.","Entre com muito sono.","Entre como um fantasma.","Entre como quem chega numa festa onde não conhece ninguém."];
 const INTENCAO_CARD = ["Atrasado","Dono do teatro","Sem ser visto","Ótima notícia","Algo precioso","Muito sono","Fantasma","Festa de estranhos"];
 
-const sortear = (arr, n) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return n == null ? a : a.slice(0, n); };
-const seq = (dur, itens) => itens.map((it, i) => ({ at: Math.round(i * dur / itens.length), fala: it.fala, card: it.card || null, sino: i > 0 }));
+/* listas vivas (com tipos inventados e o ajuste de olhos fechados) */
+function L(k) {
+  if (k === 'tipos') return [...TIPOS, ...E.tipos.map(t => ({ nome: t.nome, dica: [t.centro && `Centro: ${t.centro}.`, t.andar, t.mania && `Mania: ${t.mania}.`].filter(Boolean).join(' ') || 'Um tipo inventado por você.' }))];
+  if (k === 'rubricas') return LISTAS.rubricas.filter(r => E.ajustes.olhos || !OLHOS.has(r));
+  return LISTAS[k];
+}
+function tirar(k, n, ctx) {
+  const pool = L(k); let out = [];
+  while (out.length < n) out.push(...sortear(pool));
+  out = out.slice(0, n);
+  if (k === 'rubricas' && ctx && out.some(r => OLHOS.has(r))) ctx.olhos = true;
+  return out;
+}
+const fx = x => Array.isArray(x) ? x[0] : (typeof x === 'object' ? `${x.nome}. ${x.dica}` : x + '.');
+const cx = x => Array.isArray(x) ? x[1] : (typeof x === 'object' ? x.nome : x);
+const cada = (k, passo, fala = fx, card = cx) => (d, ctx) => { const n = Math.max(3, Math.round(d / passo)); return seq(d, tirar(k, n, ctx).map(x => ({ fala: fala(x), card: card(x) }))); };
+const lista = itens => d => seq(d, itens.map(x => Array.isArray(x) ? { fala: x[0], card: x[1] } : { fala: x }));
+const alterna = (a, b, passo) => d => { const n = Math.max(4, Math.round(d / passo)); return seq(d, Array.from({ length: n }, (_, i) => i % 2 ? b : a).map(x => ({ fala: x[0], card: x[1] }))); };
+function marcacaoAleatoria() { return E.marcacoes.length ? sortear(E.marcacoes, 1)[0] : { nome: 'um gesto seu', como: 'qualquer gesto que você goste' }; }
 
+/* ================= BASE: TERCEIRO SINAL, FIXAR, CORTINA ================= */
 const TERCEIRO = [
   { n: "Primeiro sinal", t: 120, tc: 45, r: "Sacuda as mãos, depois os braços, os ombros, o quadril, as pernas. Por fim, tudo ao mesmo tempo.", p: ["Primeiro sinal. Sacuda as mãos, como quem tira água delas.", "Agora deixe o tremor descer pelo corpo inteiro.", "Até os pés. Até o rosto."] },
   { n: "Segundo sinal", t: 120, tc: 45, r: "Ande pelo cômodo. Mude de direção sem aviso. Ande rápido, devagar, de costas. Passe perto das paredes e pelo meio.", p: ["Segundo sinal. Ande pelo teatro vazio. Ele é todo seu.", "Mude de direção antes de chegar na parede.", "Agora mais devagar do que parece normal."] },
   { n: "Terceiro sinal", t: 60, tc: 30, r: "Pare num canto. Três respirações. Atravesse o cômodo como quem entra em cena: inteiro, sem pressa. Pare do outro lado.", p: [{ at: 0, f: "Terceiro sinal. Vá para um canto e respire três vezes." }, { at: 15, f: "Agora entre em cena. Atravesse o palco." }, { at: 45, f: "Chegou. A cortina está aberta." }] }
 ];
-
 const FIXAR = [
   { n: "Escolher", t: 30, r: "Lembre de um momento da prática que ficou no corpo. Pequeno serve.", p: ["De tudo que você fez, o que ficou? Um gesto, uma forma, um jeito de andar. Pequeno serve."] },
   { n: "Repetir", t: 45, r: "Faça de novo, três vezes. Não precisa ser igual.", p: ["Faça de novo.", "E de novo.", "E mais uma vez."] },
   { n: "Limpar", t: 45, r: "Tire o que sobra. Deixe só o essencial.", p: ["Agora tire o que não faz falta. O que sobra é a marcação."] },
   { n: "Começo e fim", t: 30, r: "Dê uma posição de entrada e uma de saída. Faça inteira uma última vez.", p: ["Onde ela começa? Onde termina? Faça inteira, do começo ao fim."] }
 ];
-
+const FIXAR_CENA = [
+  { n: "Escolher os momentos", t: 45, r: "Lembre os momentos da prática, na ordem. Cada um vai virar uma marcação.", p: ["Lembre os momentos da prática, na ordem. Cada um vai virar uma marcação."] },
+  { n: "Repassar", t: 60, r: "Faça os momentos em sequência, devagar. Três vezes.", p: ["Faça os momentos em sequência, devagar.", "De novo.", "Mais uma vez."] },
+  { n: "Limpar", t: 45, r: "Tire o que sobra em cada momento. Deixe só o essencial.", p: ["Tire o que não faz falta em cada momento."] },
+  { n: "A cena inteira", t: 45, r: "Faça a cena inteira, do começo ao fim, uma última vez.", p: ["Agora a cena inteira, do começo ao fim."] }
+];
 const CORTINAS = [
   [{ n: "Cortina fechando", t: 120, r: "Deite. Sinta cinco apoios no chão: cabeça, costas, quadril, mãos, calcanhares. Deixe pesar.", p: ["A cortina está fechando. Deite no chão.", "Sinta onde o corpo encosta: a cabeça, as costas, o quadril, as mãos, os calcanhares.", "Deixe o chão segurar você."] }],
   [{ n: "Blecaute", t: 120, r: "Fique em pé, olhos fechados, imóvel, por um minuto. Depois sente ou deite.", p: [{ at: 0, f: "Blecaute. Feche os olhos e fique parado." }, { at: 60, f: "As luzes não vão voltar. Pode sentar ou deitar." }] }],
   [{ n: "Agradecimento", t: 90, r: "Faça uma reverência lenta ao teatro vazio. Fique curvado três respirações. Suba devagar.", p: ["Não há plateia. Agradeça mesmo assim: ao teatro, ao chão, ao corpo.", "Fique curvado, três respirações.", "Suba devagar, vértebra por vértebra."] }]
 ];
 
-const COXIA = [
-  { id: "C1", nome: "Sacudir a poeira", resumo: "Sacudir parte por parte, depois tudo, e parar de repente.", fixa: null,
-    cuidados: "Cabeça com movimento pequeno. Joelhos levemente dobrados.", grupo: "Igual; no fim, um minuto de silêncio todos juntos.",
-    fases: [
-      { n: "Por partes", t: 90, r: "Sacuda uma parte de cada vez: mãos, cotovelos, ombros, cabeça (com cuidado), quadril, joelhos, pés.", p: ["Vamos tirar a poeira. Uma parte de cada vez.", "Agora os ombros. Com cuidado, a cabeça.", "Agora os joelhos. Agora os pés."] },
-      { n: "Tudo junto", t: 120, r: "Sacuda o corpo inteiro. Deixe a boca solta e o som sair, se quiser.", p: ["Agora tudo junto.", "Deixe a bochecha balançar. Deixe sair um som."] },
-      { n: "Parar", t: 30, r: "Pare de repente. Fique imóvel e sinta o formigamento.", p: ["Pare. Fique quieto. Sinta o corpo zumbindo."] }
-    ] },
-  { id: "C2", nome: "Andar pelo teatro vazio", resumo: "Velocidades, direções e o olhar que guia os pés.", fixa: null,
-    cuidados: "Tire objetos do chão.", grupo: "A Direção grita os números; todos evitam esbarrar e não combinam nada.",
-    fases: [
-      { n: "Velocidades", t: 120, r: "Ande pelo cômodo em 5 velocidades: 1 é quase parado, 5 é quase correr. O sino muda o número.", p: [],
-        gen: d => { const F = ["Velocidade um. Quase parado.", "Velocidade dois.", "Velocidade três.", "Velocidade quatro.", "Cinco! Quase correndo."]; const n = Math.max(3, Math.round(d / 20)); let ult = -1; const it = []; for (let i = 0; i < n; i++) { let v; do { v = Math.floor(Math.random() * 5); } while (v === ult); ult = v; it.push({ fala: F[v], card: String(v + 1) }); } return seq(d, it); } },
-      { n: "Direções", t: 90, r: "Ande de costas, de lado, em curvas, em linha reta. Mude a cada sino.", p: [],
-        gen: d => { const L = sortear([["De costas.", "De costas"], ["De lado, como caranguejo.", "De lado"], ["Em curvas.", "Em curvas"], ["Em linha reta.", "Linha reta"], ["Em zigue-zague.", "Zigue-zague"]]); const n = Math.max(3, Math.round(d / 22)); const it = []; for (let i = 0; i < n; i++) it.push({ fala: L[i % L.length][0], card: L[i % L.length][1] }); return seq(d, it); } },
-      { n: "Olhar", t: 90, r: "Ande guiado pelo olhar: olhe um ponto e vá até ele. Escolha outro.", p: ["Escolha um ponto com os olhos e vá até ele.", "Escolha outro ponto.", "Agora o olhar no teto, e os pés seguem."] }
-    ] },
-  { id: "C3", nome: "Espreguiçar como bicho", resumo: "Acordar devagar, exagerar o espreguiço, encolher e abrir.", fixa: null,
-    cuidados: "Sem forçar a coluna.", grupo: "Igual.",
-    fases: [
-      { n: "Acordar devagar", t: 90, r: "Deitado ou em pé, espreguice cada parte como se fosse a primeira vez que ela se mexe.", p: ["Acorde como um gato acorda: uma parte de cada vez."] },
-      { n: "Exagerar", t: 90, r: "Agora exagere. O maior espreguiço da sua vida, com bocejo e som.", p: ["Agora exagere. Abra a boca, deixe o bocejo sair alto."] },
-      { n: "Encolher e abrir", t: 60, r: "Encolha tudo, como uma bola. Abra tudo, como uma estrela. Repita.", p: [],
-        gen: d => { const n = Math.max(4, Math.round(d / 10)); const it = []; for (let i = 0; i < n; i++) it.push(i % 2 ? { fala: "Abra! Grande!", card: "Abra" } : { fala: "Encolha. Pequeno, pequeno.", card: "Encolha" }); return seq(d, it); } }
-    ] },
-  { id: "C4", nome: "Tamanhos", resumo: "Um gesto do tamanho de uma formiga até o tamanho da cidade, e de volta.", fixa: null,
-    cuidados: "", grupo: "Igual; cada um com seu gesto.",
-    fases: [
-      { n: "Pequeno", t: 90, r: "Faça um gesto qualquer do tamanho de uma formiga.", p: ["Um gesto bem pequeno. Do tamanho de uma formiga."] },
-      { n: "Crescer", t: 120, r: "A cada sino, o mesmo gesto fica maior: do tamanho da mão, do corpo, do cômodo, da cidade.", p: [],
-        gen: d => seq(d, [{ fala: "Do tamanho da mão.", card: "Mão" }, { fala: "Do tamanho do corpo.", card: "Corpo" }, { fala: "Do tamanho do cômodo.", card: "Cômodo" }, { fala: "Da cidade inteira!", card: "Cidade" }]) },
-      { n: "Voltar", t: 90, r: "Agora volte, tamanho por tamanho, até a formiga. Por fim, só pense o gesto, sem fazer.", p: ["Volte, tamanho por tamanho.", "Até a formiga.", "Agora só pense o gesto. O corpo quase não se mexe."] }
-    ] },
-  { id: "C5", nome: "Estátuas", resumo: "Mover e congelar; sentir a forma por dentro. Nasce a primeira marcação.", fixa: "sim",
-    fixarFala: "Qual estátua foi a sua preferida? Ela vai ser a sua marcação.",
-    cuidados: "", grupo: "Estátuas todos ao mesmo tempo; a Direção nunca comenta formas individuais.",
-    fases: [
-      { n: "Mover e congelar", t: 150, r: "Mova-se livremente. A cada sino, congele onde estiver.", p: [],
-        gen: d => { const c = [{ at: 0, fala: "Mova-se como quiser.", sino: false }]; let t = 0; while (true) { t += 12 + Math.random() * 12; if (t > d - 8) break; c.push({ at: Math.round(t), fala: "Estátua!", card: "Estátua", sino: true }); t += 4 + Math.random() * 3; if (t > d - 3) break; c.push({ at: Math.round(t), fala: "E solta.", sino: false }); } return c; } },
-      { n: "Olhar por dentro", t: 90, r: "Na próxima estátua, fique 30 segundos. Sinta a forma por dentro: onde pesa, onde estica.", p: [{ at: 0, f: "Mova-se mais um pouco…" }, { at: 15, f: "Estátua. Fique." }, { at: 35, f: "Onde pesa? Onde estica?" }, { at: 60, f: "E solta. Mova-se livre." }] },
-      { n: "Mudar um detalhe", t: 120, r: "Mude só um detalhe da estátua: a mão, o olhar, um pé. A cada sino, mais um detalhe.", p: ["Faça uma estátua e fique nela."],
-        gen: d => { const L = [["Mude só a mão.", "A mão"], ["Agora só o olhar.", "O olhar"], ["Agora um pé.", "Um pé"], ["Agora o quadril.", "O quadril"], ["Agora a cabeça.", "A cabeça"]]; const n = Math.max(3, Math.min(5, Math.round(d / 35))); return seq(d, [{ fala: "" }, ...L.slice(0, n).map(x => ({ fala: x[0], card: x[1] }))]).slice(1); } }
-    ] },
-  { id: "C6", nome: "Câmera lenta", resumo: "Um gesto de todo dia, durando um minuto, depois dois.", fixa: "opcional",
-    cuidados: "", grupo: "Todos juntos, cada um com seu gesto.",
-    fases: [
-      { n: "Escolher um gesto comum", t: 30, r: "Escolha um gesto de todo dia: beber água, abrir uma porta, amarrar o sapato.", p: ["Escolha um gesto bem comum. Beber água, abrir uma porta."] },
-      { n: "Um minuto", t: 90, r: "Faça o gesto durando um minuto inteiro, sem parar.", p: ["Agora faça esse gesto durando um minuto inteiro.", "Mais devagar do que parece possível."] },
-      { n: "Dois minutos", t: 150, r: "Agora em dois minutos. Repare em tudo que o corpo faz para isso acontecer.", p: ["Agora em dois minutos.", "Quantas partes do corpo trabalham para isso acontecer?", "Devagar. Ainda mais devagar."] }
-    ] },
-  { id: "C7", nome: "Sons na coxia", resumo: "Zumbido, vogais e a troca entre som e silêncio.", fixa: null,
-    cuidados: "Som de barriga, sem forçar a garganta.", grupo: "Começa em uníssono no zumbido; nas vogais cada um segue seu tempo.",
-    fases: [
-      { n: "Zumbido", t: 90, r: "Boca fechada, faça \"mmmm\". Mova a parte do corpo onde sente o som vibrar.", p: ["Boca fechada. Mmmm.", "Onde vibra? Mova essa parte."] },
-      { n: "Vogais", t: 120, r: "Abra o som em vogais: ô, á, ê, i. Cada vogal tem um movimento.", p: [],
-        gen: d => seq(d, [{ fala: "Abra para um ô, redondo.", card: "Ô" }, { fala: "Agora á, bem aberto.", card: "Á" }, { fala: "Agora ê.", card: "Ê" }, { fala: "Agora i, fino e pontudo.", card: "I" }]) },
-      { n: "Som e silêncio", t: 90, r: "Faça som e movimento juntos. No sino, só o movimento, sem som. No outro, só o som.", p: [],
-        gen: d => seq(d, [{ fala: "Som e movimento juntos.", card: "Som e corpo" }, { fala: "Agora tire o som. Fica só o corpo.", card: "Só o corpo" }, { fala: "Agora fique parado e só cante.", card: "Só o som" }]) }
-    ] },
-  { id: "C8", nome: "Primeira entrada", resumo: "Atravessar o palco com intenções diferentes e fixar a sua entrada.", fixa: "sim",
-    fixarFala: "A sua entrada vai virar marcação. Qual foi ela?",
-    cuidados: "", grupo: "As entradas acontecem ao mesmo tempo, cada pessoa de um lado; ninguém fica parado assistindo.",
-    fases: [
-      { n: "Entrar neutro", t: 60, r: "Atravesse o cômodo como no Terceiro sinal. Inteiro, sem história.", p: ["Atravesse o palco. Sem história, só você."] },
-      { n: "Entradas com intenção", t: 240, r: "A cada sino, atravesse de novo com uma intenção diferente.", p: [],
-        gen: d => { const n = Math.max(3, Math.round(d / 48)); const idx = sortear([...INTENCOES.keys()], Math.min(n, INTENCOES.length)); return seq(d, idx.map(i => ({ fala: INTENCOES[i], card: INTENCAO_CARD[i] }))); } },
-      { n: "A sua entrada", t: 60, r: "Escolha a entrada preferida. Faça de novo, mais clara.", p: ["Qual entrada foi a sua? Faça de novo, mais inteira."] }
-    ] }
-];
-const PRAT = Object.fromEntries(COXIA.map(p => [p.id, p]));
+/* ================= TRILHAS ================= */
+const TRILHA_INFO = {
+  coxia: { nome: "Coxia", texto: "", grupo: "" },
+  figurino: { nome: "Figurino", texto: "Roupas imaginárias mudam o corpo. Ninguém anda igual de botas de chumbo e de sapatilhas de seda.", grupo: "Na Troca rápida, a Direção sorteia em voz alta. No Figurino impossível, em dupla: um inventa a roupa, o outro veste." },
+  luz: { nome: "Luz", texto: "A luz muda o que o corpo mostra. Sob o holofote, tudo cresce; na penumbra, tudo se esconde. A luz é imaginada, e o corpo responde a ela.", grupo: "Na Lanterna, em dupla: um é a lanterna (aponta com a mão), o outro foge, a dois metros, sem contato.", cuidados: "O app nunca pisca a tela: as luzes que piscam são batidas do tambor." },
+  cenario: { nome: "Cenário", texto: "O cômodo vira outro lugar. O corpo acredita antes da cabeça.", grupo: "Na Sala transformada, todo o grupo no mesmo cenário; cada um encontra seu jeito de estar nele." },
+  contrarregra: { nome: "Contrarregra", texto: "O contrarregra cuida dos objetos de cena. Aqui todos os objetos são imaginários, e é o corpo que os faz existir: pelo peso, pela textura, pelo cuidado.", grupo: "Parede e corda: cabo de guerra imaginário entre dois, sem tocar. Objeto precioso: passado de mão em mão pela roda." },
+  mascaras: { nome: "Máscaras", texto: "Personagens-tipo, como no teatro popular. Cada tipo tem um centro (a parte do corpo que vai na frente), um andar, um ritmo e um jeito de ocupar o espaço. Ninguém se envergonha de fazer o bobo quando o papel é o bobo.", grupo: "Alto e baixo em dupla: cada um tira um número escondido, os dois se cruzam e depois adivinham. No Encontro, cada um faz um tipo." },
+  sonora: { nome: "Trilha sonora", texto: "Ritmo, voz e o tambor do próprio app. O corpo segue, quebra, acompanha e inventa.", grupo: "Corpo-tambor em coro: a Direção puxa, todos respondem. Sua batida em roda: cada um acrescenta um tempo ao ritmo do grupo.", cuidados: "Som de barriga, sem forçar a garganta." },
+  rubricas: { nome: "Rubricas impossíveis", texto: "Rubrica é a indicação escrita na peça: \"entra pela esquerda\". Aqui as rubricas são impossíveis, e a restrição obriga a inventar.", grupo: "Uma rubrica: a mesma para todos. Trava-corpo em coro: todos erram juntos." },
+  trupe: { nome: "Trupe", texto: "A trupe chegou. A carroça está parada no terreno baldio, a lona ainda dobrada. Não há plateia esperando: a trupe ensaia para ninguém, só pelo gosto do número. Aqui o tombo é arte, e o número que dá errado é o melhor número.", grupo: "Montar a lona com a trupe inteira puxando as cordas imaginárias. Equilibrista em dupla: um atravessa, o outro segura a rede de longe. Mágico e assistente, domador e fera, sem contato.", cuidados: "Quedas sempre por etapas, nunca de uma vez. Use tapete ou colchonete. Há uma versão sem queda." }
+};
+const TRILHA_IDS = ["figurino", "luz", "cenario", "contrarregra", "mascaras", "sonora", "rubricas", "trupe"];
+const ETAPAS = ["leitura", "corrido", "geral"];
+const NOME_ETAPA = { leitura: "Leitura", corrido: "Corrido", geral: "Geral" };
+const T = (id, trilha, etapa, nome, resumo, fixa, fases, extra = {}) => ({ id, trilha, etapa, nome, resumo, fixa, fases, ...extra });
 
+const COXIA = [
+  T("C1", "coxia", null, "Sacudir a poeira", "Sacudir parte por parte, depois tudo, e parar de repente.", null, [
+    { n: "Por partes", t: 90, r: "Sacuda uma parte de cada vez: mãos, cotovelos, ombros, cabeça (com cuidado), quadril, joelhos, pés.", p: ["Vamos tirar a poeira. Uma parte de cada vez.", "Agora os ombros. Com cuidado, a cabeça.", "Agora os joelhos. Agora os pés."] },
+    { n: "Tudo junto", t: 120, r: "Sacuda o corpo inteiro. Deixe a boca solta e o som sair, se quiser.", p: ["Agora tudo junto.", "Deixe a bochecha balançar. Deixe sair um som."] },
+    { n: "Parar", t: 30, r: "Pare de repente. Fique imóvel e sinta o formigamento.", p: ["Pare. Fique quieto. Sinta o corpo zumbindo."] }
+  ], { cuidados: "Cabeça com movimento pequeno. Joelhos levemente dobrados.", grupo: "Igual; no fim, um minuto de silêncio todos juntos." }),
+  T("C2", "coxia", null, "Andar pelo teatro vazio", "Velocidades, direções e o olhar que guia os pés.", null, [
+    { n: "Velocidades", t: 120, r: "Ande pelo cômodo em 5 velocidades: 1 é quase parado, 5 é quase correr. O sino muda o número.", p: [],
+      gen: d => { const F = ["Velocidade um. Quase parado.", "Velocidade dois.", "Velocidade três.", "Velocidade quatro.", "Cinco! Quase correndo."]; const n = Math.max(3, Math.round(d / 20)); let ult = -1; const it = []; for (let i = 0; i < n; i++) { let v; do { v = Math.floor(Math.random() * 5); } while (v === ult); ult = v; it.push({ fala: F[v], card: String(v + 1) }); } return seq(d, it); } },
+    { n: "Direções", t: 90, r: "Ande de costas, de lado, em curvas, em linha reta. Mude a cada sino.", p: [],
+      gen: d => { const Lx = sortear([["De costas.", "De costas"], ["De lado, como caranguejo.", "De lado"], ["Em curvas.", "Em curvas"], ["Em linha reta.", "Linha reta"], ["Em zigue-zague.", "Zigue-zague"]]); const n = Math.max(3, Math.round(d / 22)); const it = []; for (let i = 0; i < n; i++) it.push({ fala: Lx[i % Lx.length][0], card: Lx[i % Lx.length][1] }); return seq(d, it); } },
+    { n: "Olhar", t: 90, r: "Ande guiado pelo olhar: olhe um ponto e vá até ele. Escolha outro.", p: ["Escolha um ponto com os olhos e vá até ele.", "Escolha outro ponto.", "Agora o olhar no teto, e os pés seguem."] }
+  ], { cuidados: "Tire objetos do chão.", grupo: "A Direção grita os números; todos evitam esbarrar e não combinam nada." }),
+  T("C3", "coxia", null, "Espreguiçar como bicho", "Acordar devagar, exagerar o espreguiço, encolher e abrir.", null, [
+    { n: "Acordar devagar", t: 90, r: "Deitado ou em pé, espreguice cada parte como se fosse a primeira vez que ela se mexe.", p: ["Acorde como um gato acorda: uma parte de cada vez."] },
+    { n: "Exagerar", t: 90, r: "Agora exagere. O maior espreguiço da sua vida, com bocejo e som.", p: ["Agora exagere. Abra a boca, deixe o bocejo sair alto."] },
+    { n: "Encolher e abrir", t: 60, r: "Encolha tudo, como uma bola. Abra tudo, como uma estrela. Repita.", p: [], gen: alterna(["Encolha. Pequeno, pequeno.", "Encolha"], ["Abra! Grande!", "Abra"], 10) }
+  ], { cuidados: "Sem forçar a coluna.", grupo: "Igual." }),
+  T("C4", "coxia", null, "Tamanhos", "Um gesto do tamanho de uma formiga até o tamanho da cidade, e de volta.", null, [
+    { n: "Pequeno", t: 90, r: "Faça um gesto qualquer do tamanho de uma formiga.", p: ["Um gesto bem pequeno. Do tamanho de uma formiga."] },
+    { n: "Crescer", t: 120, r: "A cada sino, o mesmo gesto fica maior: do tamanho da mão, do corpo, do cômodo, da cidade.", p: [], gen: lista([["Do tamanho da mão.", "Mão"], ["Do tamanho do corpo.", "Corpo"], ["Do tamanho do cômodo.", "Cômodo"], ["Da cidade inteira!", "Cidade"]]) },
+    { n: "Voltar", t: 90, r: "Agora volte, tamanho por tamanho, até a formiga. Por fim, só pense o gesto, sem fazer.", p: ["Volte, tamanho por tamanho.", "Até a formiga.", "Agora só pense o gesto. O corpo quase não se mexe."] }
+  ], { grupo: "Igual; cada um com seu gesto." }),
+  T("C5", "coxia", null, "Estátuas", "Mover e congelar; sentir a forma por dentro. Nasce a primeira marcação.", "sim", [
+    { n: "Mover e congelar", t: 150, r: "Mova-se livremente. A cada sino, congele onde estiver.", p: [],
+      gen: d => { const c = [{ at: 0, fala: "Mova-se como quiser.", sino: false }]; let t = 0; while (true) { t += 12 + Math.random() * 12; if (t > d - 8) break; c.push({ at: Math.round(t), fala: "Estátua!", card: "Estátua", sino: true }); t += 4 + Math.random() * 3; if (t > d - 3) break; c.push({ at: Math.round(t), fala: "E solta.", card: "Solta", sino: false }); } return c; } },
+    { n: "Olhar por dentro", t: 90, r: "Na próxima estátua, fique 30 segundos. Sinta a forma por dentro: onde pesa, onde estica.", p: [{ at: 0, f: "Mova-se mais um pouco…" }, { at: 15, f: "Estátua. Fique." }, { at: 35, f: "Onde pesa? Onde estica?" }, { at: 60, f: "E solta. Mova-se livre." }] },
+    { n: "Mudar um detalhe", t: 120, r: "Mude só um detalhe da estátua: a mão, o olhar, um pé. A cada sino, mais um detalhe.", p: ["Faça uma estátua e fique nela."],
+      gen: d => { const Lx = [["Mude só a mão.", "A mão"], ["Agora só o olhar.", "O olhar"], ["Agora um pé.", "Um pé"], ["Agora o quadril.", "O quadril"], ["Agora a cabeça.", "A cabeça"]]; const n = Math.max(3, Math.min(5, Math.round(d / 35))); return seq(d, [{ fala: "" }, ...Lx.slice(0, n).map(x => ({ fala: x[0], card: x[1] }))]).slice(1); } }
+  ], { fixarFala: "Qual estátua foi a sua preferida? Ela vai ser a sua marcação.", grupo: "Estátuas todos ao mesmo tempo; a Direção nunca comenta formas individuais." }),
+  T("C6", "coxia", null, "Câmera lenta", "Um gesto de todo dia, durando um minuto, depois dois.", "opcional", [
+    { n: "Escolher um gesto comum", t: 30, r: "Escolha um gesto de todo dia: beber água, abrir uma porta, amarrar o sapato.", p: ["Escolha um gesto bem comum. Beber água, abrir uma porta."] },
+    { n: "Um minuto", t: 90, r: "Faça o gesto durando um minuto inteiro, sem parar.", p: ["Agora faça esse gesto durando um minuto inteiro.", "Mais devagar do que parece possível."] },
+    { n: "Dois minutos", t: 150, r: "Agora em dois minutos. Repare em tudo que o corpo faz para isso acontecer.", p: ["Agora em dois minutos.", "Quantas partes do corpo trabalham para isso acontecer?", "Devagar. Ainda mais devagar."] }
+  ], { grupo: "Todos juntos, cada um com seu gesto." }),
+  T("C7", "coxia", null, "Sons na coxia", "Zumbido, vogais e a troca entre som e silêncio.", null, [
+    { n: "Zumbido", t: 90, r: "Boca fechada, faça \"mmmm\". Mova a parte do corpo onde sente o som vibrar.", p: ["Boca fechada. Mmmm.", "Onde vibra? Mova essa parte."] },
+    { n: "Vogais", t: 120, r: "Abra o som em vogais: ô, á, ê, i. Cada vogal tem um movimento.", p: [], gen: lista([["Abra para um ô, redondo.", "Ô"], ["Agora á, bem aberto.", "Á"], ["Agora ê.", "Ê"], ["Agora i, fino e pontudo.", "I"]]) },
+    { n: "Som e silêncio", t: 90, r: "Faça som e movimento juntos. No sino, só o movimento, sem som. No outro, só o som.", p: [], gen: lista([["Som e movimento juntos.", "Som e corpo"], ["Agora tire o som. Fica só o corpo.", "Só o corpo"], ["Agora fique parado e só cante.", "Só o som"]]) }
+  ], { cuidados: "Som de barriga, sem forçar a garganta.", grupo: "Começa em uníssono no zumbido; nas vogais cada um segue seu tempo." }),
+  T("C8", "coxia", null, "Primeira entrada", "Atravessar o palco com intenções diferentes e fixar a sua entrada.", "sim", [
+    { n: "Entrar neutro", t: 60, r: "Atravesse o cômodo como no Terceiro sinal. Inteiro, sem história.", p: ["Atravesse o palco. Sem história, só você."] },
+    { n: "Entradas com intenção", t: 240, r: "A cada sino, atravesse de novo com uma intenção diferente.", p: [],
+      gen: d => { const n = Math.max(3, Math.round(d / 48)); const idx = sortear([...INTENCOES.keys()], Math.min(n, INTENCOES.length)); return seq(d, idx.map(i => ({ fala: INTENCOES[i], card: INTENCAO_CARD[i] }))); } },
+    { n: "A sua entrada", t: 60, r: "Escolha a entrada preferida. Faça de novo, mais clara.", p: ["Qual entrada foi a sua? Faça de novo, mais inteira."] }
+  ], { fixarFala: "A sua entrada vai virar marcação. Qual foi ela?", grupo: "As entradas acontecem ao mesmo tempo, cada pessoa de um lado; ninguém fica parado assistindo." })
+];
+
+const PRATICAS_TRILHAS = [
+  /* ---------- FIGURINO ---------- */
+  T("F1", "figurino", "leitura", "Pesado e leve", "Botas de chumbo, sapatilhas de seda, e um pé de cada.", "sim", [
+    { n: "Botas de chumbo", t: 120, r: "Calce botas de chumbo. Ande, sente, levante, tente pular.", p: ["Calce as botas de chumbo.", "Cada passo é uma decisão.", "Agora tente pular."] },
+    { n: "Sapatilhas de seda", t: 120, r: "Troque por sapatilhas de seda. Os mesmos movimentos: andar, sentar, levantar, pular.", p: ["Tire as botas. Sapatilhas de seda.", "O chão quase não sente você."] },
+    { n: "Um pé de cada", t: 120, r: "Um pé com bota de chumbo, outro com sapatilha. Ande assim.", p: ["Agora um pé de cada.", "Que bicho é esse que anda assim?"] }
+  ]),
+  T("F2", "figurino", "leitura", "Apertado e solto", "Um casaco dois números menor, um camisolão enorme, e a troca entre eles.", "sim", [
+    { n: "Casaco apertado", t: 120, r: "Vista um casaco dois números menor. Tente pegar algo no alto, amarrar o sapato, abraçar.", p: ["O casaco está apertado.", "Tente alcançar a prateleira mais alta.", "Agora tente se abraçar."] },
+    { n: "Camisolão", t: 120, r: "Agora um camisolão enorme e macio. Deixe tudo escorrer.", p: ["Camisolão largo. Tudo solto.", "Deixe os braços escorrerem."] },
+    { n: "Abrir e fechar", t: 120, r: "Alterne a cada sino: casaco apertado, camisolão largo.", p: [], gen: alterna(["Casaco.", "Casaco apertado"], ["Camisolão.", "Camisolão"], 15) }
+  ]),
+  T("F3", "figurino", "corrido", "Troca rápida", "O mesmo caminho, muitas vezes, cada vez com um figurino sorteado.", "sim", [
+    { n: "Percurso", t: 60, r: "Escolha um caminho no cômodo, de um canto a outro. Você vai fazê-lo muitas vezes.", p: ["Escolha um caminho. Você vai fazê-lo muitas vezes."] },
+    { n: "Trocas", t: 300, r: "A cada sino, um figurino sorteado. Faça o mesmo caminho com ele.", p: [], gen: cada('figurinos', 40) }
+  ], { fixarFala: "Qual figurino mais mudou você? Fixe esse caminho." }),
+  T("F4", "figurino", "corrido", "Meio a meio", "Metade do corpo com um figurino, metade com outro.", "sim", [
+    { n: "Direita e esquerda", t: 180, card: c => `${c.f[0]} · ${c.f[1]}`, r: c => `Lado direito: ${minus(c.f[0])}. Lado esquerdo: ${minus(c.f[1])}. Ande, gire, sente.`, p: c => [`Direita: ${minus(c.f[0])}. Esquerda: ${minus(c.f[1])}.`, "Quem manda agora?"] },
+    { n: "Em cima e embaixo", t: 180, card: c => `${c.f[2]} · ${c.f[3]}`, r: c => `Da cintura para cima: ${minus(c.f[2])}. Para baixo: ${minus(c.f[3])}.`, p: c => [`Em cima: ${minus(c.f[2])}. Embaixo: ${minus(c.f[3])}.`, "Como se anda assim?"] }
+  ], { prep: c => { c.f = tirar('figurinos', 4, c); }, fixarFala: "Qual meio a meio foi o mais estranho? Fixe esse." }),
+  T("F5", "figurino", "geral", "Três figurinos", "Entrar com um, transformar-se no segundo, sair com o terceiro. Nasce uma cena.", { cena: 3, rot: c => [`Entrada · ${c.f[0]}`, `Transformação · ${c.f[1]}`, `Saída · ${c.f[2]}`] }, [
+    { n: "Entrada", t: 120, card: c => c.f[0], r: c => `Entre em cena com: ${minus(c.f[0])}.`, p: c => [`Três figurinos. O primeiro: ${minus(c.f[0])}. Entre com ele.`] },
+    { n: "Transformação", t: 120, card: c => c.f[1], r: c => `No meio do palco, o figurino vira: ${minus(c.f[1])}. Devagar.`, p: c => [`Ele está mudando. Agora é: ${minus(c.f[1])}. Devagar.`] },
+    { n: "Saída", t: 120, card: c => c.f[2], r: c => `Saia de cena com: ${minus(c.f[2])}.`, p: c => [`Saia com o último: ${minus(c.f[2])}.`] },
+    { n: "Inteiro", t: 60, r: "Faça os três de uma vez: entrada, transformação, saída.", p: ["Agora tudo, do começo ao fim."] }
+  ], { prep: c => { c.f = tirar('figurinos', 3, c); } }),
+  T("F6", "figurino", "geral", "Figurino impossível", "Inventar uma roupa que não existe, vestir e tirar.", "sim", [
+    { n: "Inventar", t: 60, card: c => c.ex.join(' · '), r: "Invente uma roupa que não existe. Os exemplos são só para começar.", p: c => ["Invente uma roupa que não existe.", `Um ${minus(c.ex[0])}? Um ${minus(c.ex[1])}?`] },
+    { n: "Vestir", t: 180, r: "Vista a roupa impossível. Ande, sente, deite, pegue coisas.", p: ["Vista.", "Como se anda com isso?", "Como se senta?"] },
+    { n: "Tirar", t: 120, r: "Tire a roupa impossível, peça por peça.", p: ["Agora tire, peça por peça."] }
+  ], { prep: c => { c.ex = sortear(LISTAS.impossiveis, 2); }, fixarFala: "Fixe o jeito de andar com a roupa impossível. No \"como se faz\", anote o nome da roupa." }),
+
+  /* ---------- LUZ ---------- */
+  T("L1", "luz", "leitura", "Holofote e penumbra", "Tudo grande sob o holofote, tudo escondido na penumbra, e a borda entre os dois.", "sim", [
+    { n: "Holofote", t: 120, r: "Um holofote em você. Tudo fica grande, aberto, para fora.", p: ["Acendeu o holofote. Você está no centro.", "Maior. Mais aberto."] },
+    { n: "Penumbra", t: 120, r: "Quase escuro. Mova-se como quem não quer ser visto.", p: ["Penumbra. Ninguém pode ver você.", "Menor. Mais silencioso."] },
+    { n: "Na borda", t: 120, r: "Fique na borda da luz: metade do corpo no holofote, metade no escuro.", p: ["Metade na luz, metade no escuro.", "Troque de lado."] }
+  ]),
+  T("L2", "luz", "leitura", "Luz que pisca", "Cada batida do tambor é um clarão; no escuro, congele.", "sim", [
+    { n: "Clarões", t: 150, r: "Cada batida do tambor é um clarão. Você só se move no clarão; entre uma batida e outra, congela.", p: ["Só se mova no clarão."], tambor: [45, 45] },
+    { n: "Mais rápido", t: 75, r: "Os clarões aceleram.", p: ["Mais rápido."], tambor: [70, 150] },
+    { n: "Raros", t: 75, r: "Agora os clarões ficam raros. Espere por eles, imóvel.", p: ["Agora raros. Espere."], tambor: [50, 18] }
+  ], { fixarFala: "Fixe uma sequência de três clarões." }),
+  T("L3", "luz", "corrido", "Um dia inteiro", "Do primeiro raio da manhã até o luar.", "sim", [
+    { n: "Primeiro raio", t: 90, r: "Nasce o dia. O corpo acorda com a luz.", p: ["O primeiro raio da manhã.", "O corpo acorda com ele."] },
+    { n: "Meio-dia", t: 90, r: "Sol a pino. Calor, sombra curta.", p: ["Meio-dia. O sol pesa."] },
+    { n: "Pôr do sol", t: 120, r: "Tudo fica dourado e desacelera.", p: ["Pôr do sol. Tudo desacelera."] },
+    { n: "Luar", t: 120, r: "A noite. Luz fria e prateada.", p: ["Luar.", "O corpo muda de cor."] }
+  ]),
+  T("L4", "luz", "corrido", "A lanterna", "Uma lanterna procura você pelo cômodo. Depois, a lanterna é você.", "sim", [
+    { n: "Procurado", t: 180, r: "Uma lanterna procura você pelo cômodo. Fuja dela, esconda-se.", p: ["Alguém procura você com uma lanterna.", "Ela está chegando perto.", "Para o outro lado!"] },
+    { n: "Achado", t: 90, r: "Ela achou você. Congele na luz.", p: ["Achou! Fique.", "Não se mexa."] },
+    { n: "Você é a lanterna", t: 90, r: "Agora você segura a lanterna. Sua mão ilumina partes do próprio corpo, e elas se movem.", p: ["Agora você segura a lanterna.", "Ilumine o joelho. Ele acorda."] }
+  ]),
+  T("L5", "luz", "geral", "Mudança de luz", "Uma marcação do seu repertório, refeita sob quatro luzes.", "sim", [
+    { n: "Sua marcação", t: 30, card: c => c.m.nome, r: c => `Lembre a marcação "${c.m.nome}"${c.m.como ? ': ' + c.m.como : ''}. Faça uma vez, como ela é.`, p: c => [`Sua marcação: ${c.m.nome}. Faça como ela é.`] },
+    { n: "Quatro luzes", t: 330, r: "Refaça a marcação sob cada luz. Quando a luz muda, ela muda.", p: [], gen: (d, c) => seq(d, c.luzes.map(x => ({ fala: `Sua marcação, sob: ${minus(x)}.`, card: x }))) }
+  ], { prep: c => { c.m = marcacaoAleatoria(); c.luzes = tirar('luzes', 4, c); c.variacaoDe = c.m.id ? c.m.nome : null; }, fixarFala: "Qual versão foi a sua? Ela vira uma marcação nova." }),
+  T("L6", "luz", "geral", "Desenho de luz", "Três luzes sorteadas, um momento para cada. Nasce uma cena.", { cena: 3, rot: c => c.luzes }, [
+    { n: "Primeira luz", t: 100, card: c => c.luzes[0], r: c => `Um momento para esta luz: ${minus(c.luzes[0])}.`, p: c => [`Primeira luz: ${minus(c.luzes[0])}.`] },
+    { n: "Segunda luz", t: 100, card: c => c.luzes[1], r: c => `A luz está mudando: ${minus(c.luzes[1])}. Você muda com ela.`, p: c => [`A luz está mudando… ${minus(c.luzes[1])}.`] },
+    { n: "Terceira luz", t: 100, card: c => c.luzes[2], r: c => `Última luz: ${minus(c.luzes[2])}.`, p: c => [`Última luz: ${minus(c.luzes[2])}.`] },
+    { n: "Inteiro", t: 120, r: "Faça os três momentos de uma vez, mudando com a luz.", p: ["Agora os três, um atrás do outro."] }
+  ], { prep: c => { c.luzes = tirar('luzes', 3, c); } }),
+
+  /* ---------- CENÁRIO ---------- */
+  T("S1", "cenario", "leitura", "O chão mudou", "A cada sino, o chão vira outra coisa: gelo, lama, cama elástica…", "sim", [
+    { n: "Chãos", t: 360, r: "A cada sino, o chão vira outra coisa. Ande sobre ele.", p: ["O chão vai mudar. Ande sobre ele."], gen: cada('chaos', 60) }
+  ]),
+  T("S2", "cenario", "leitura", "O ar mudou", "O ar vira água, mel, vento contra, gravidade zero…", "sim", [
+    { n: "Ares", t: 360, r: "Agora é o ar que muda. Mova os braços, ande, gire dentro dele.", p: ["O ar vai mudar."], gen: cada('ares', 60) }
+  ]),
+  T("S3", "cenario", "corrido", "Travessia", "Atravessar o cômodo passando por quatro cenários.", "sim", [
+    { n: "Quatro lugares", t: 360, r: "Atravesse o cômodo. A cada sino, você entra num cenário novo.", p: [], gen: cada('cenarios', 90, x => `Você entrou: ${minus(x)}.`) }
+  ], { fixarFala: "Fixe a passagem de um cenário para outro." }),
+  T("S4", "cenario", "corrido", "A sala transformada", "Seu cômodo vira um lugar sorteado, e os móveis viram coisas de lá.", "sim", [
+    { n: "Transformar", t: 240, card: c => c.c, r: c => `Seu cômodo agora é: ${minus(c.c)}. Os móveis viram coisas de lá: o sofá é um rochedo, a mesa é um barco.`, p: c => [`Seu cômodo agora é: ${minus(c.c)}.`, "Olhe em volta. Onde você está?", "O que é aquela cadeira, aqui?"] },
+    { n: "Viver", t: 120, r: "Faça alguma coisa nesse lugar: procure, descanse, fuja.", p: ["Faça alguma coisa nesse lugar.", "Procure. Descanse. Fuja."] }
+  ], { prep: c => { c.c = tirar('cenarios', 1, c)[0]; } }),
+  T("S5", "cenario", "geral", "Mapa da casa", "Três cantos da casa, três lugares diferentes. Nasce uma cena.", { cena: 3, rot: c => c.cs }, [
+    { n: "Mapear", t: 45, card: c => c.cs.join(' · '), r: c => `Escolha três cantos. O primeiro é ${minus(c.cs[0])}; o segundo, ${minus(c.cs[1])}; o terceiro, ${minus(c.cs[2])}.`, p: c => [`Escolha três cantos da casa. O primeiro é ${minus(c.cs[0])}. O segundo, ${minus(c.cs[1])}. O terceiro, ${minus(c.cs[2])}.`] },
+    { n: "Percurso", t: 300, r: "Vá de um canto ao outro. Em cada canto, um lugar diferente.", p: [], gen: (d, c) => seq(d, [...c.cs, ...c.cs].map((x, i) => ({ fala: `Canto ${i % 3 + 1}: ${minus(x)}.`, card: x }))) },
+    { n: "Inteiro", t: 180, r: "Faça o percurso todo, sem parar.", p: ["Agora o percurso todo, sem parar."] }
+  ], { prep: c => { c.cs = tirar('cenarios', 3, c); } }),
+  T("S6", "cenario", "geral", "Lugar de memória", "Um lugar real da infância, lembrado pelo chão, pela luz e pelo cheiro.", "sim", [
+    { n: "Lembrar", t: 60, r: "Lembre de um lugar real da sua infância. Não a história: o chão, a luz, o cheiro.", p: ["Um lugar da infância. Não pense no que aconteceu. Pense no chão."] },
+    { n: "Estar lá", t: 240, r: "Mova-se como você se movia lá.", p: ["Mova-se como você se movia lá.", "Qual era a altura das coisas?", "Onde você gostava de ficar?"] },
+    { n: "Sair", t: 120, r: "Saia de lá devagar. Volte para o cômodo de hoje.", p: ["Saia de lá devagar.", "Volte para o cômodo de hoje."] }
+  ], { cuidados: "Lugares de memória podem trazer emoção. Sempre há a saída para a Cortina." }),
+
+  /* ---------- CONTRARREGRA ---------- */
+  T("R1", "contrarregra", "leitura", "Peso das coisas", "Pegar, carregar e passar de mão objetos imaginários de pesos diferentes.", "sim", [
+    { n: "Pegar e carregar", t: 240, r: "A cada sino, pegue do chão um objeto sorteado e carregue até outro lugar.", p: [], gen: cada('objetos', 40) },
+    { n: "Passar de mão", t: 120, r: "Passe o objeto de uma mão para outra. Ele tem que continuar pesando igual.", p: ["Passe de uma mão para a outra.", "Ele continua pesando igual?"] }
+  ], { fixarFala: "Qual objeto ficou mais verdadeiro? Fixe o jeito de carregá-lo." }),
+  T("R2", "contrarregra", "leitura", "Textura", "Suas mãos seguram algo grudento, frágil, espinhoso, vivo…", "sim", [
+    { n: "Tocar", t: 360, r: "A cada sino, suas mãos seguram algo diferente.", p: [], gen: cada('texturas', 45) }
+  ]),
+  T("R3", "contrarregra", "corrido", "Transformação", "Um objeto vira outro nas suas mãos, sem parar.", "sim", [
+    { n: "Um vira outro", t: 360, r: "Um objeto nas suas mãos vira outro, sem parar.", p: [], gen: (d, c) => { const it = tirar('objetos', Math.max(4, Math.round(d / 50)), c); return seq(d, it.map((x, i) => ({ fala: i ? `Agora virou: ${minus(x)}.` : `Nas suas mãos: ${minus(x)}.`, card: x }))); } }
+  ]),
+  T("R4", "contrarregra", "corrido", "Parede e corda", "A parede invisível, a corda pesada, e ser puxado por ela.", "sim", [
+    { n: "A parede", t: 120, r: "Há uma parede invisível na sua frente. Encontre-a com as mãos. Procure uma saída.", p: ["Uma parede. Onde ela acaba?", "Procure uma saída."] },
+    { n: "A corda", t: 120, r: "Puxe uma corda pesada. Alguém do outro lado puxa também.", p: ["Puxe!", "Ele puxa mais forte."] },
+    { n: "Puxado", t: 120, r: "Agora você é puxado pela corda.", p: ["Agora ele ganhou. Você está sendo puxado."] }
+  ]),
+  T("R5", "contrarregra", "geral", "Objeto precioso", "Encontrar, cuidar e perder um objeto precioso. Nasce uma cena.", { cena: 3, rot: () => ["Encontrar", "Cuidar", "Perder"] }, [
+    { n: "Encontrar", t: 120, r: "Encontre no chão um objeto precioso (você decide o que é). Pegue.", p: ["Tem algo no chão. É precioso.", "Pegue com cuidado."] },
+    { n: "Cuidar", t: 150, r: "Carregue, limpe, mostre ao ninguém do teatro vazio.", p: ["Cuide dele."] },
+    { n: "Perder", t: 150, r: "Ele cai, quebra, voa ou some. O que o corpo faz?", p: ["E então ele se foi."] }
+  ]),
+  T("R6", "contrarregra", "geral", "O objeto é você", "Você vira um balão, uma pipa, um novelo desenrolando.", "sim", [
+    { n: "Virar objeto", t: 360, r: "Agora você é o objeto.", p: [], gen: lista([["Você é um balão.", "Balão"], ["Alguém está soltando o ar.", "Esvaziando"], ["Você é uma pipa no vento.", "Pipa"], ["Você é um novelo desenrolando.", "Novelo"], ["Você é uma bola de chumbo.", "Bola de chumbo"], ["Você é uma bolha de sabão.", "Bolha de sabão"]]) }
+  ]),
+
+  /* ---------- MÁSCARAS ---------- */
+  T("M1", "mascaras", "leitura", "Quem vai na frente", "Andar deixando uma parte do corpo ir na frente, até virar alguém.", "sim", [
+    { n: "Centros", t: 360, r: "Ande pelo cômodo deixando uma parte do corpo ir na frente. A cada sino, outra.", p: [{ at: 335, f: "Quem é essa pessoa?" }], gen: lista([["O nariz vai na frente.", "Nariz"], ["Agora o peito.", "Peito"], ["A barriga.", "Barriga"], ["Os joelhos.", "Joelhos"], ["O alto da cabeça.", "Alto da cabeça"], ["O queixo.", "Queixo"]]) }
+  ], { fixarFala: "Qual andar virou alguém? Fixe esse." }),
+  T("M2", "mascaras", "leitura", "Alto e baixo", "De 1 a 10, o quanto você é importante.", "sim", [
+    { n: "Escala", t: 240, r: "De 1 a 10, o quanto você é importante. O sino muda o número. Ande, sente, olhe em volta.", p: [],
+      gen: d => { const n = Math.max(4, Math.round(d / 30)); let ult = 0; const it = []; for (let i = 0; i < n; i++) { let v; do { v = 1 + Math.floor(Math.random() * 10); } while (Math.abs(v - ult) < 3); ult = v; it.push({ fala: v === 10 ? "Você é um 10. Todos esperam por você." : v <= 2 ? `Um ${v}. Desculpe por existir.` : `Um ${v}.`, card: String(v) }); } return seq(d, it); } },
+    { n: "Subir e descer", t: 120, r: "Comece no 1 e suba devagar até o 10. Desça de novo.", p: ["Comece no 1.", "Suba devagar.", "Chegou no 10. Agora desça."] }
+  ]),
+  T("M3", "mascaras", "corrido", "Três tipos", "Vestir três tipos sorteados: andar, sentar, cumprimentar.", "sim", [
+    { n: "Vestir os tipos", t: 360, r: "Três tipos sorteados. Ande, sente, pegue um copo, cumprimente alguém imaginário.", p: [], gen: cada('tipos', 120, t => `Agora você é ${minus(t.nome)}. ${t.dica}`) }
+  ]),
+  T("M4", "mascaras", "corrido", "Idades", "Uma ação simples, feita com cinco idades.", "sim", [
+    { n: "Uma ação, cinco idades", t: 360, r: "Pegue algo do chão e guarde no bolso. A cada sino, faça com outra idade.", p: [], gen: lista([["Cinco anos.", "5 anos"], ["Quinze.", "15"], ["Trinta.", "30"], ["Sessenta.", "60"], ["Noventa.", "90"]]) }
+  ]),
+  T("M5", "mascaras", "geral", "Encontro", "Dois tipos se encontram numa rua, e você faz os dois. Nasce uma cena.", { cena: 2, rot: c => c.t.map(x => x.nome) }, [
+    { n: "Encontro", t: 300, card: c => `${c.t[0].nome} · ${c.t[1].nome}`, r: c => `${c.t[0].nome} e ${minus(c.t[1].nome)} se encontram numa rua. Você faz os dois, trocando de lugar a cada sino.`, p: [], gen: (d, c) => { const n = Math.max(4, Math.round(d / 40)); return seq(d, Array.from({ length: n }, (_, i) => c.t[i % 2]).map((t, i) => ({ fala: i ? `Agora você é ${minus(t.nome)}.` : `${t.nome} chega. ${t.dica}`, card: t.nome }))); } },
+    { n: "Final", t: 120, r: "Como termina? Faça o final dos dois.", p: ["Como termina?", "Quem ganha?"] }
+  ], { prep: c => { c.t = tirar('tipos', 2, c); } }),
+  T("M6", "mascaras", "geral", "Seu tipo", "Inventar um tipo novo, com centro, andar e mania. Ele entra nos sorteios.", "sim", [
+    { n: "Inventar", t: 240, r: "Invente um tipo novo. Qual é o centro dele? Como anda? Qual é a mania?", p: ["Ninguém conhece esse tipo ainda.", "Qual parte do corpo vai na frente?", "Ele tem uma mania. Qual?"], depois: 'novoTipo' },
+    { n: "Viver", t: 180, r: "Faça o dia do seu tipo: acordar, sair, encontrar alguém.", p: ["Agora faça o dia dele.", "Ele acorda.", "Ele sai de casa.", "Ele encontra alguém."] }
+  ]),
+
+  /* ---------- TRILHA SONORA ---------- */
+  T("T1", "sonora", "leitura", "Pulso", "Andar no tempo do tambor, que acelera, freia, divide e dobra.", "sim", [
+    { n: "Acelerar", t: 90, r: "Ande no tempo do tambor. Ele vai acelerar.", p: ["Ande no tempo.", "Mais rápido."], tambor: [80, 140] },
+    { n: "Frear", t: 90, r: "Continue no tempo. Agora ele freia.", p: ["Agora mais devagar."], tambor: [140, 70] },
+    { n: "Metade e dobro", t: 180, r: "Ande na metade do tempo. Depois no dobro. O sino troca.", p: [], tambor: [96, 96], gen: alterna(["Metade.", "Metade"], ["Dobro!", "Dobro"], 30) }
+  ]),
+  T("T2", "sonora", "leitura", "Corpo-tambor", "Bater o ritmo no corpo: palmas, peito, coxas, pés.", "sim", [
+    { n: "Lugares", t: 180, r: "Bata o ritmo do tambor no corpo. O sino muda o lugar.", p: [], tambor: [92, 92], gen: lista([["Palmas.", "Palmas"], ["Peito.", "Peito"], ["Coxas.", "Coxas"], ["Pés.", "Pés"]]) },
+    { n: "Combinar", t: 180, r: "Combine dois lugares. Depois três.", p: ["Combine dois lugares: coxa, coxa, palma.", "Agora três: pé, peito, palma, palma."], tambor: [92, 92] }
+  ], { fixarFala: "Fixe a sua sequência de batidas." }),
+  T("T3", "sonora", "corrido", "Contratempo", "Mover-se entre as batidas, e quebrar o ritmo de propósito.", "sim", [
+    { n: "Entre as batidas", t: 180, r: "Mova-se só entre as batidas, nunca nelas.", p: ["Entre as batidas.", "Nunca na batida."], tambor: [70, 70] },
+    { n: "Quebrar", t: 180, r: "Siga o tambor e, de vez em quando, quebre de propósito: pare, atrase, faça o dobro.", p: ["Siga o tambor."], tambor: [90, 90], gen: lista(["Agora quebre.", "Atrase.", "O dobro!", "Pare.", "Volte para o tempo."]) }
+  ]),
+  T("T4", "sonora", "corrido", "Onomatopeias", "Bum, tic-tac, splash: o corpo faz o som.", "sim", [
+    { n: "O corpo faz o som", t: 360, r: "A cada sino, uma onomatopeia. Diga e faça com o corpo.", p: [], gen: cada('onomatopeias', 45, x => x + '!') }
+  ], { fixarFala: "Qual onomatopeia virou movimento? Fixe essa." }),
+  T("T5", "sonora", "geral", "Música silenciosa", "Dançar uma música que só toca na sua cabeça, do começo ao fim.", "sim", [
+    { n: "Escolher", t: 30, r: "Escolha uma música que você sabe de cor. Não toque: ela vai tocar só na sua cabeça.", p: ["Escolha uma música. Ela só vai tocar dentro de você."] },
+    { n: "Dançar", t: 300, r: "Dance a música do começo ao fim, em silêncio.", p: [{ at: 0, f: "Comece." }], gen: d => [{ at: Math.round(d / 2), fala: "", sino: true }] },
+    { n: "Fim", t: 90, r: "Quando ela acabar, fique parado onde estiver.", p: ["Quando ela acabar, fique parado onde estiver."] }
+  ]),
+  T("T6", "sonora", "geral", "Sua batida", "Compor um ritmo de oito tempos com corpo e voz, e variá-lo. Nasce uma cena.", { cena: 3, rot: () => ["A batida", "Variação de velocidade", "Variação só voz ou só corpo"] }, [
+    { n: "Compor", t: 180, r: "Componha um ritmo de 8 tempos com corpo e voz. Use o tambor como metrônomo.", p: ["Oito tempos. Corpo e voz."], tambor: [88, 88] },
+    { n: "Repetir", t: 120, r: "Repita até sair sozinho.", p: ["Repita.", "Até sair sozinho."], tambor: [88, 88] },
+    { n: "Variar", t: 120, r: "Faça mais rápido, mais lento, só com a voz, só com o corpo.", p: [], gen: lista([["Mais rápido.", "Mais rápido"], ["Mais lento.", "Mais lento"], ["Só com a voz.", "Só voz"], ["Só com o corpo.", "Só corpo"]]) }
+  ]),
+
+  /* ---------- RUBRICAS IMPOSSÍVEIS ---------- */
+  T("I1", "rubricas", "leitura", "Uma rubrica", "Uma restrição sorteada, e tudo o que dá para fazer dentro dela.", "sim", [
+    { n: "Obedecer", t: 300, card: c => c.r[0], r: c => `Rubrica: ${minus(c.r[0])}. Mova-se livremente, obedecendo a ela.`, p: c => [`Rubrica: ${minus(c.r[0])}.`, "O que mais dá para fazer?", "Ainda há movimentos que você não tentou."] }
+  ], { prep: c => { c.r = tirar('rubricas', 1, c); } }),
+  T("I2", "rubricas", "leitura", "Proibido", "A cada sino, uma parte do corpo fica proibida, até restar só uma.", "sim", [
+    { n: "Proibir", t: 360, r: "Mova-se. A cada sino, uma parte do corpo fica proibida, até restar só uma.", p: ["Mova-se como quiser."], gen: lista([["Braço direito, proibido.", "Sem braço direito"], ["Agora o braço esquerdo.", "Sem braços"], ["Agora as pernas.", "Sem pernas"], ["Agora a cabeça.", "Sem cabeça"], ["Só sobrou a mão esquerda.", "Só a mão esquerda"]]) }
+  ]),
+  T("I3", "rubricas", "corrido", "Duas rubricas", "Duas restrições ao mesmo tempo. Às vezes elas brigam.", "sim", [
+    { n: "Combinar", t: 360, card: c => `${c.r[0]} · ${c.r[1]}`, r: c => `Duas rubricas ao mesmo tempo: ${minus(c.r[0])}, e ${minus(c.r[1])}.`, p: c => [`${c.r[0]}. E: ${minus(c.r[1])}.`, "Elas brigam? Encontre um jeito."] }
+  ], { prep: c => { c.r = tirar('rubricas', 2, c); } }),
+  T("I4", "rubricas", "corrido", "Trava-corpo", "Coordenações difíceis. Errar faz parte e dá risada.", "sim", [
+    { n: "Coordenações", t: 360, r: "Mão direita faz uma coisa, pé esquerdo outra. Errar faz parte e dá risada.", p: [], tambor: [80, 80], gen: lista([["Mão direita bate no peito em dois. Pé esquerdo bate em três.", "Dois e três"], ["Mão esquerda desenha círculos. Mão direita, quadrados.", "Círculo e quadrado"], ["A cabeça diz sim. Os ombros dizem não.", "Sim e não"], ["Pé direito marca o tempo. Mão esquerda, o contratempo.", "Tempo e contratempo"], ["Errou? Ótimo. De novo, do começo.", "De novo"]]) }
+  ]),
+  T("I5", "rubricas", "geral", "Tema e variações", "Uma marcação do repertório refeita sob cinco rubricas.", "sim", [
+    { n: "O tema", t: 30, card: c => c.m.nome, r: c => `O tema é a marcação "${c.m.nome}"${c.m.como ? ': ' + c.m.como : ''}. Faça uma vez, como ela é.`, p: c => [`O tema: ${c.m.nome}. Faça como ela é.`] },
+    { n: "Variações", t: 330, r: "Refaça a marcação sob cada rubrica.", p: [], gen: (d, c) => seq(d, c.r.map(x => ({ fala: `Sua marcação: ${minus(x)}.`, card: x }))) }
+  ], { prep: c => { c.m = marcacaoAleatoria(); c.r = tirar('rubricas', 5, c); c.variacaoDe = c.m.id ? c.m.nome : null; }, fixarFala: "Qual foi a melhor variação? Ela vira uma marcação nova." }),
+  T("I6", "rubricas", "geral", "Apagar", "Oito gestos, apagados um a um até sobrar o essencial. Nasce uma cena.", { cena: 3, rot: () => ["O que ficou · 1", "O que ficou · 2", "O que ficou · 3"] }, [
+    { n: "Oito gestos", t: 180, r: "Crie uma frase de oito gestos, um atrás do outro. Repita até lembrar.", p: ["Oito gestos, um atrás do outro.", "Repita até lembrar."] },
+    { n: "Apagar", t: 240, r: "A cada sino, tire um gesto da frase. Continue até sobrarem só os essenciais.", p: [], gen: lista(["Faça a frase inteira.", "Tire um.", "Mais um.", "Mais um.", "Mais um.", "Mais um. O que não pode sair?"]) }
+  ]),
+
+  /* ---------- TRUPE ---------- */
+  T("U1", "trupe", "leitura", "Tropeços e escorregões", "Quase cair e se recuperar com dignidade exagerada.", "sim", [
+    { n: "Quase cair", t: 120, r: "Ande pelo cômodo e quase tropece: o corpo dá um tranco, os braços giram, e você se recupera com dignidade exagerada.", p: ["Ande normalmente.", "Opa! Quase.", "Recupere-se como se nada tivesse acontecido."] },
+    { n: "Escorregão", t: 120, r: "Há uma casca de banana invisível. Escorregue sem cair: um pé foge, os braços se agitam, você se equilibra.", p: ["Cuidado com a casca de banana.", "Quase! Equilibre-se."] },
+    { n: "Variações", t: 120, r: "Um tropeço em câmera lenta. Depois um tropeço que leva a outro, e a outro.", p: ["Agora em câmera lenta.", "Um tropeço puxa o outro."] }
+  ], { cuidados: "Os pés não se enroscam de verdade: o tropeço está no tronco e nos braços." }),
+  T("U2", "trupe", "leitura", "Quedas de cena", "Cair por etapas, com motivos, e levantar de jeitos diferentes.", "sim", [
+    { n: "Descer em etapas", t: 120, r: "Caia devagar, por etapas: joelhos, uma mão, quadril de lado, deitado. Três vezes, cada vez mais fluida.", rq: "Sente devagar, por etapas: dobre os joelhos, apoie uma mão, sente. Três vezes, cada vez mais fluida.", p: ["Joelhos. Mão. De lado. Deitado.", "De novo, mais fluido."] },
+    { n: "Quedas com motivo", t: 180, r: "A cada sino, uma queda diferente, sempre por etapas.", rq: "A cada sino, um motivo diferente: em vez de cair, sente devagar.", p: [], gen: cada('quedas', 36) },
+    { n: "Levantar", t: 120, r: "Levante de jeitos diferentes.", p: [], gen: lista([["Levante atordoado.", "Atordoado"], ["Envergonhado.", "Envergonhado"], ["Triunfante, como se fosse de propósito.", "Triunfante"]]) }
+  ], { semQueda: true, cuidados: "Nunca cair duro de costas ou de frente. Sempre por etapas. Use tapete ou colchonete." }),
+  T("U3", "trupe", "corrido", "O equilibrista e o homem-forte", "A corda bamba a dez metros do chão, e o peso impossível que era de isopor.", "sim", [
+    { n: "Corda bamba", t: 180, r: "Uma linha no chão é a corda bamba, a dez metros de altura. Atravesse. Vem um vento. Quase cai. Chegue do outro lado.", p: ["Você está lá no alto.", "Um vento!", "Chegou. Agradeça ao público que não existe."] },
+    { n: "Homem-forte", t: 180, r: "Levante um peso impossível: tremer, gemer, exibir os músculos. No fim, descubra que era de isopor.", p: ["O maior peso do mundo.", "Mais um pouco…", "E era de isopor."] }
+  ]),
+  T("U4", "trupe", "corrido", "O domador e o mágico", "A fera que não obedece, e o grande truque em que as pombas fogem.", "sim", [
+    { n: "Domador", t: 180, r: "Uma fera imaginária na sua frente. Mande sentar. Ela não obedece, ruge, avança. Você foge, volta, e por fim ela senta.", p: ["Senta!", "Ela não quer.", "Ela rugiu. Para trás!", "Agora ela obedece."] },
+    { n: "Mágico", t: 180, r: "Tire um coelho da cartola. Faça um lenço sumir. O último truque dá errado.", p: ["Abracadabra.", "E agora o grande truque…", "Ih. As pombas fugiram."] }
+  ]),
+  T("U5", "trupe", "geral", "Montar a lona", "Montar a lona, três números sorteados e desmontar. Nasce uma cena.", { cena: 3, rot: c => c.nums }, [
+    { n: "Montar", t: 120, r: "Monte a lona: puxe as cordas, finque as estacas, levante o mastro.", p: ["Puxe a corda!", "Finque a estaca.", "Levanta o mastro!"] },
+    { n: "Três números", t: 300, r: "Três números sorteados. Antes de cada um, você mesmo anuncia, como mestre de cerimônias, só com um gesto.", p: [], gen: (d, c) => seq(d, c.nums.map((x, i) => ({ fala: i ? `E agora: ${minus(x)}!` : `Respeitável público inexistente… ${minus(x)}!`, card: x }))) },
+    { n: "Desmontar", t: 60, r: "Desmonte a lona e guarde na carroça.", p: ["Fim do espetáculo. Desmonte a lona."] }
+  ], { prep: c => { c.nums = tirar('numeros', 3, c); } }),
+  T("U6", "trupe", "geral", "O número que dá errado", "Começa perfeito, tudo desaba, e o desastre vira o grande final. Nasce uma cena.", { cena: 3, rot: () => ["Perfeito", "O desastre", "O grande final"] }, [
+    { n: "Perfeito", t: 120, card: c => c.num, r: c => `Comece o número: ${minus(c.num)}. Tudo perfeito.`, p: c => [`O número: ${minus(c.num)}. Tudo perfeito.`] },
+    { n: "Tudo dá errado", t: 180, r: "A cada sino, um desastre.", p: [], gen: cada('desastres', 45) },
+    { n: "Salvar o número", t: 120, r: "Transforme o desastre no grande final. Agradeça como se tudo tivesse sido planejado.", p: ["E agora: como se fosse de propósito!", "Agradeça."] }
+  ], { prep: c => { c.num = tirar('numeros', 1, c)[0]; } })
+];
+const PRATS = [...COXIA, ...PRATICAS_TRILHAS];
+const PRAT = Object.fromEntries(PRATS.map(p => [p.id, p]));
+
+/* ================= EMERGÊNCIA ================= */
 const PORTAS = {
-  camarim: { nome: "Camarim", para: "Ansiedade, nervoso, agitação, energia sobrando. Também apatia.",
-    texto: "Antes de entrar em cena, muitos atores sacodem, pulam, fazem caretas e gritam no camarim para queimar o nervoso. O nervoso não some: vira energia e sai pelo corpo.",
+  camarim: { nome: "Camarim", texto: "Antes de entrar em cena, muitos atores sacodem, pulam, fazem caretas e gritam no camarim para queimar o nervoso. O nervoso não some: vira energia e sai pelo corpo.",
     parada: true, cortina: 0,
     fases: [
       { n: "Subir", t: 120, r: "Sacuda as mãos com força. Saltite sem sair do lugar. Bata os pés.", rp: "Sacuda as mãos com força. Pés no chão: balance o tronco, sacuda os ombros.", p: ["Camarim. Sacuda as mãos como se estivessem pegando fogo.", "Agora saltite. Pés no chão, pés no chão.", "Mais rápido."], pp: ["Camarim. Sacuda as mãos como se estivessem pegando fogo.", "Agora os ombros, o tronco. Os pés ficam no chão.", "Mais rápido."], tambor: [120, 132] },
       { n: "Pico", t: 150, r: "Sacuda o corpo todo. Faça caretas. Solte um som grande, de barriga, várias vezes.", rp: "Sacuda tronco, braços e cabeça (com cuidado). Faça caretas. Solte um som grande, de barriga, várias vezes.", p: ["Agora tudo! O corpo inteiro.", "Caretas! Abra a boca, feche, estique a língua.", "Solte um som. Aaah! De novo, maior.", "Pausa para respirar. E mais uma vez!"], tambor: [140, 140] },
       { n: "Descer", t: 120, r: "Diminua aos poucos. Balance os braços soltos. Expire pela boca, longo, como quem apaga uma vela de longe.", p: ["Agora diminua, aos poucos.", "Braços soltos, balançando.", "Expire longo pela boca. Mais longo que a inspiração."], tambor: [110, 50] }
     ] },
-  briga: { nome: "Briga de palco", para: "Raiva, frustração, injustiça, impotência.",
-    texto: "No teatro, a briga é toda de mentira: o soco para no ar, quem \"apanha\" faz a reação, e a queda é ensaiada para não machucar. O corpo briga; ninguém é atingido, nem em pensamento.",
+  briga: { nome: "Briga de palco", texto: "No teatro, a briga é toda de mentira: o soco para no ar, quem \"apanha\" faz a reação, e a queda é ensaiada para não machucar. O corpo briga; ninguém é atingido, nem em pensamento.",
     regras: ["Nenhum golpe na direção de pessoas, animais, espelhos ou objetos.", "Golpes param no ar, nunca encostam.", "Afaste-se dos móveis um braço e meio.", "Não imagine alguém real do outro lado. O adversário é de mentira, como no teatro. (Imaginar quem causou a raiva tende a aumentá-la depois.)"],
     parada: true, cortina: 0,
     fases: [
       { n: "Empurrar a parede", t: 120, r: "Empurre uma parede com toda a força por 20 segundos. Solte 10. Três vezes.", p: [{ at: 0, f: "Encontre uma parede. Empurre com tudo." }, { at: 20, f: "Solte." }, { at: 30, f: "De novo. Com mais força." }, { at: 50, f: "Solte." }, { at: 60, f: "Última vez. Faça um som enquanto empurra." }, { at: 80, f: "Solte. Sacuda os braços." }] },
-      { n: "Briga de mentira", t: 180, r: "Golpes no ar, com um som curto a cada um: \"ha!\". A cada sino, mude: rápido, em câmera lenta, golpe e reação exagerada.", p: [],
-        gen: d => seq(d, [{ fala: "Agora a briga. Socos no ar. Cada soco, um som.", card: "Rápido" }, { fala: "Câmera lenta. O soco mais lento do mundo, com toda a força.", card: "Câmera lenta" }, { fala: "Agora você recebeu o golpe. Reaja! Exagere!", card: "Reação" }, { fala: "Rápido de novo. Tudo que sobrou.", card: "Tudo que sobrou" }]), tambor: [100, 100] },
+      { n: "Briga de mentira", t: 180, r: "Golpes no ar, com um som curto a cada um: \"ha!\". A cada sino, mude: rápido, em câmera lenta, golpe e reação exagerada.", p: [], gen: lista([["Agora a briga. Socos no ar. Cada soco, um som.", "Rápido"], ["Câmera lenta. O soco mais lento do mundo, com toda a força.", "Câmera lenta"], ["Agora você recebeu o golpe. Reaja! Exagere!", "Reação"], ["Rápido de novo. Tudo que sobrou.", "Tudo que sobrou"]]), tambor: [100, 100] },
       { n: "Queda de cena", t: 45, r: "Caia devagar, por etapas: dobre os joelhos, apoie uma mão, sente de lado, deite. Fique \"morto\" em cena.", semParada: true, p: ["E agora você perde a briga. Caia, devagar, como no teatro.", "Joelhos, mão no chão, de lado, deitado.", "Fique morto em cena."] },
       { n: "Descer", t: 90, r: "Deitado, deixe a respiração voltar sozinha. Solte o maxilar e os punhos.", rp: "Desça até sentar no chão. Deixe a respiração voltar sozinha. Solte o maxilar e os punhos.", p: ["O corpo ainda está quente. Deixe a respiração voltar.", "Solte os punhos. Solte o maxilar."], pp: ["Desça até sentar no chão. Deixe a respiração voltar.", "Solte os punhos. Solte o maxilar."] }
     ] },
-  lamento: { nome: "Lamento", para: "Tristeza, luto, saudade, peso parado, vontade de chorar que não sai.",
-    texto: "Na tragédia antiga, havia momentos em que o coro e os atores choravam juntos, em canto: o lamento era parte da peça. No sertão, as incelências, cantos de velório, guardam a mesma ideia. Aqui não é preciso ficar melhor: só deixar o corpo dizer.",
+  lamento: { nome: "Lamento", texto: "Na tragédia antiga, havia momentos em que o coro e os atores choravam juntos, em canto: o lamento era parte da peça. No sertão, as incelências, cantos de velório, guardam a mesma ideia. Aqui não é preciso ficar melhor: só deixar o corpo dizer.",
     parada: false, cortinaPropria: [{ n: "Cortina", t: 120, r: "Deite de lado, uma mão no peito. Não precisa estar melhor. Só descanse.", p: ["Deite de lado. Uma mão no peito.", "Não precisa estar melhor. Só descanse."] }],
     fases: [
       { n: "Deixar pesar", t: 120, r: "Em pé ou sentado, deixe a cabeça, os ombros e os braços pesarem. Balance devagar de um lado para o outro.", p: ["Lamento. Deixe o corpo pesar o quanto ele quiser.", "Balance devagar, de um lado para o outro."] },
@@ -225,19 +494,19 @@ const PORTAS = {
 
 const TEXTO_COXIA = "Antes de entrar em cena, todo ator passa pela coxia. É escuro, apertado, e ninguém vê o que você faz ali. Aqui não há plateia, nem agora nem depois: este teatro nunca estreia. Você só ensaia. E ensaiar é poder errar quantas vezes quiser.";
 const TEXTO_PASSAGEM = "Você saiu da coxia. As trilhas estão abertas. A estreia continua não existindo: só o ensaio, todo dia.";
-const TRILHAS = ["Figurino", "Luz", "Cenário", "Contrarregra", "Máscaras", "Trilha sonora", "Rubricas impossíveis", "Trupe"];
+const TEXTO_GERAL = "Ensaio geral. No teatro, depois dele vem a estreia. Aqui não: depois do geral vem outro ensaio.";
+const AVISO_OLHOS = "Olhos fechados. Tire objetos do chão e afaste-se de quinas e móveis. Movimentos pequenos, pés perto do chão. Se perder o equilíbrio, abra os olhos: isso faz parte.";
 const FATOR = { curta: 0.6, padrao: 1, longa: 1.5 };
 const NOME_DUR = { curta: "curta", padrao: "padrão", longa: "longa" };
 
 /* ================= ESTADO ================= */
 const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1;
 const KEY = 'coxia-v1';
-const AJ0 = { conducao: 'ponto', voz: '', taxa: 1, volSino: 0.8, volTambor: 0.6, volVoz: 1, duracao: 'padrao', lembrete: true, grafico: false, aparencia: 'escuro', intervalo: 15, boasVindas: false, regrasBriga: false, coxiaPulada: false, cortinaVez: 0 };
+const AJ0 = { conducao: 'ponto', voz: '', taxa: 1, volSino: 0.8, volTambor: 0.8, volVoz: 1, duracao: 'padrao', lembrete: true, grafico: false, aparencia: 'escuro', intervalo: 15, boasVindas: false, regrasBriga: false, coxiaPulada: false, cortinaVez: 0, olhos: true, semQueda: false };
 let E = carregar();
-function carregar() {
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.ajustes) return { ajustes: { ...AJ0, ...o.ajustes }, sessoes: o.sessoes || [], progresso: o.progresso || {}, marcacoes: o.marcacoes || [] }; } catch (e) { }
-  return { ajustes: { ...AJ0 }, sessoes: [], progresso: {}, marcacoes: [] };
-}
+function vazio() { return { ajustes: { ...AJ0 }, sessoes: [], progresso: {}, marcacoes: [], cenas: [], tipos: [] }; }
+function normalizar(o) { return { ajustes: { ...AJ0, ...o.ajustes }, sessoes: o.sessoes || [], progresso: o.progresso || {}, marcacoes: o.marcacoes || [], cenas: o.cenas || [], tipos: o.tipos || [] }; }
+function carregar() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.ajustes) return normalizar(o); } catch (e) { } return vazio(); }
 function salvar() { try { localStorage.setItem(KEY, JSON.stringify(E)); } catch (e) { } }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -246,11 +515,32 @@ const vezes = id => (E.progresso[id] || {}).n || 0;
 const coxiaFeitas = () => COXIA.filter(p => vezes(p.id) > 0).length;
 const coxiaConcluida = () => E.ajustes.coxiaPulada || coxiaFeitas() >= 6;
 const dataCurta = iso => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
-function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+const praticasDe = (tr, et) => PRATS.filter(p => p.trilha === tr && p.etapa === et);
+const soma = (tr, et) => praticasDe(tr, et).reduce((a, p) => a + vezes(p.id), 0);
+function etapaAberta(tr, et) {
+  if (tr === 'coxia') return true;
+  if (!coxiaConcluida()) return false;
+  if (et === 'leitura') return true;
+  const ant = et === 'corrido' ? 'leitura' : 'corrido';
+  return etapaAberta(tr, ant) && soma(tr, ant) >= 2;
+}
+const abertas = () => TRILHA_IDS.flatMap(tr => ETAPAS.filter(et => etapaAberta(tr, et)).map(et => `${tr}:${et}`));
+const geralFeito = () => PRATS.some(p => p.etapa === 'geral' && vezes(p.id) > 0);
+function rotuloPratica(P) { return P.trilha === 'coxia' ? 'Coxia' : `${TRILHA_INFO[P.trilha].nome} · ${NOME_ETAPA[P.etapa]}`; }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
 
 /* ================= ÁUDIO, VOZ, TELA ================= */
-let AC = null;
+let AC = null, SAIDA = null, RUIDO = null;
 function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function saidaTambor() {
+  const a = ac(); if (!a) return null;
+  if (!SAIDA) {
+    const comp = a.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 4; comp.ratio.value = 10; comp.attack.value = 0.001; comp.release.value = 0.08;
+    const ganho = a.createGain(); ganho.gain.value = 2.2; comp.connect(ganho); ganho.connect(a.destination); SAIDA = comp;
+    const n = Math.floor(a.sampleRate * 0.15); RUIDO = a.createBuffer(1, n, a.sampleRate); const d = RUIDO.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return SAIDA;
+}
 function sino(n = 1, suave = false) {
   const a = ac(); if (!a) return; const v = E.ajustes.volSino * (suave ? 0.55 : 1); if (v <= 0) return;
   for (let i = 0; i < n; i++) {
@@ -262,10 +552,15 @@ function sino(n = 1, suave = false) {
     });
   }
 }
-function batida() {
-  const a = ac(); if (!a) return; const v = E.ajustes.volTambor; if (v <= 0) return; const t = a.currentTime;
-  const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
-  g.gain.setValueAtTime(v * 0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.3);
+/* tambor: corpo médio (audível em alto-falante de celular), grave e um estalo de ataque, passando por um limitador com ganho */
+function batida(forte = true) {
+  const a = ac(); const out = saidaTambor(); if (!a || !out) return; const v = E.ajustes.volTambor * (forte ? 1 : 0.55); if (v <= 0) return; const t = a.currentTime + 0.005;
+  const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(95, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.001, v * 1.6), t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.26);
+  const o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'sine'; o2.frequency.setValueAtTime(120, t); o2.frequency.exponentialRampToValueAtTime(55, t + 0.2);
+  g2.gain.setValueAtTime(Math.max(0.001, v * 1.2), t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + 0.34);
+  const s = a.createBufferSource(); s.buffer = RUIDO; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.7; const gn = a.createGain();
+  gn.gain.setValueAtTime(Math.max(0.001, v * 1.4), t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.06); s.connect(bp); bp.connect(gn); gn.connect(out); s.start(t); s.stop(t + 0.08);
 }
 const temVoz = () => 'speechSynthesis' in window;
 function vozesPt() { return temVoz() ? speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)) : []; }
@@ -280,7 +575,7 @@ function destravarAudio() { ac(); if (temVoz()) { const u = new SpeechSynthesisU
 let WL = null;
 async function manterAcesa() { try { if ('wakeLock' in navigator) WL = await navigator.wakeLock.request('screen'); } catch (e) { } }
 function soltarTela() { try { WL && WL.release(); } catch (e) { } WL = null; }
-document.addEventListener('visibilitychange', () => { if (S && document.visibilityState === 'visible') manterAcesa(); });
+document.addEventListener('visibilitychange', () => { if ((S || TAMBOR) && document.visibilityState === 'visible') manterAcesa(); });
 if (temVoz()) speechSynthesis.onvoiceschanged = () => { if (aba === 'ajustes' && !S) render(); };
 
 /* ================= MONTAGEM DE SESSÕES ================= */
@@ -296,25 +591,53 @@ function fase(f, dur, grupo, extra = {}) {
   });
   if (f.gen) cues.push(...f.gen(dur).map(c => ({ ...c, at: c.at + (p && p.length ? 4 : 0) })).filter(c => c.at < dur));
   cues.sort((a, b) => a.at - b.at);
-  return { tipo: 'fase', n: f.n, grupo, dur, r, cues, tambor: f.tambor || null, ...extra };
+  return { tipo: 'fase', n: f.n, grupo, dur, r, cues, card: f.card || null, tambor: f.tambor || null, ...extra };
 }
 function cortinaDaVez() { const i = E.ajustes.cortinaVez % CORTINAS.length; E.ajustes.cortinaVez++; salvar(); return CORTINAS[i]; }
 function fasesFixar(primeiraFala) { return FIXAR.map((f, i) => fase(i === 0 && primeiraFala ? { ...f, p: [primeiraFala] } : f, f.t, 'Fixar marcação')); }
+function fasesCena() { return FIXAR_CENA.map(f => fase(f, f.t, 'Fixar cena')); }
 function marcarSinos(segs) {
   const ic = segs.findIndex(s => s.cortina);
   segs.forEach((s, i) => { if (s.tipo === 'fase') { s.sinos = s.cortina && i === ic ? 3 : 1; s.suave = !!s.cortina; } });
   if (ic > 0) { for (let j = ic - 1; j >= 0; j--) if (segs[j].tipo === 'fase') { segs[j].sinos = 2; break; } }
 }
-function montarPratica(id, dur) {
-  const P = PRAT[id], fat = FATOR[dur], segs = [{ tipo: 'antes' }];
+function montarPratica(id, dur, opc = {}) {
+  const P = PRAT[id], fat = FATOR[dur], segs = [{ tipo: 'antes' }], ctx = {};
+  const semQ = opc.semQueda ?? E.ajustes.semQueda;
+  if (P.prep) P.prep(ctx);
+  const R = v => typeof v === 'function' ? v(ctx) : v;
   TERCEIRO.forEach(f => segs.push(fase(f, dur === 'curta' ? f.tc : f.t, 'Terceiro sinal')));
-  P.fases.forEach(f => segs.push(fase(f, escala(f.t, fat), P.nome)));
-  if (P.fixa === 'sim') { segs.push(...fasesFixar(P.fixarFala)); segs.push({ tipo: 'nome' }); }
-  if (P.fixa === 'opcional') segs.push({ tipo: 'perguntaFixar' });
+  P.fases.forEach(f => {
+    const g = { ...f, r: R(semQ && f.rq ? f.rq : f.r), p: R(f.p) || [], card: R(f.card), gen: f.gen ? (d => f.gen(d, ctx)) : null };
+    segs.push(fase(g, escala(f.t, fat), P.nome));
+    if (f.depois) segs.push({ tipo: f.depois });
+  });
+  if (P.fixa === 'sim') { segs.push(...fasesFixar(R(P.fixarFala))); segs.push({ tipo: 'nome' }); }
+  else if (P.fixa === 'opcional') segs.push({ tipo: 'perguntaFixar' });
+  else if (P.fixa && P.fixa.cena) { segs.push(...fasesCena()); segs.push({ tipo: 'nomeCena', n: P.fixa.cena, rot: P.fixa.rot ? P.fixa.rot(ctx) : null }); }
   cortinaDaVez().forEach(f => segs.push(fase(f, f.t, 'Cortina', { cortina: true })));
   segs.push({ tipo: 'depois' }, { tipo: 'fim' });
+  if (ctx.olhos) segs.splice(1, 0, { tipo: 'avisoOlhos' });
   marcarSinos(segs);
-  return { tipo: 'pratica', id, titulo: P.nome, dur, segs, reg: { id: uid(), data: new Date().toISOString(), tipo: 'pratica', pratica: id, duracao: dur, marcacoes: [] } };
+  const origem = P.trilha === 'coxia' ? `Coxia · ${P.nome}` : `${TRILHA_INFO[P.trilha].nome} · ${P.nome}`;
+  return { tipo: 'pratica', id, P, titulo: P.nome, dur, segs, origem: ctx.variacaoDe ? `${origem} · variação de ${ctx.variacaoDe}` : origem,
+    reg: { id: uid(), data: new Date().toISOString(), tipo: 'pratica', pratica: id, duracao: dur, marcacoes: [] } };
+}
+function montarTiragem(ingr, min) {
+  const ctx = {}, cartas = [];
+  const nomes = { figurinos: 'Figurino', luzes: 'Luz', cenarios: 'Cenário', rubricas: 'Rubrica', numeros: 'Número' };
+  ingr.forEach(k => cartas.push([nomes[k], tirar(k, 1, ctx)[0]]));
+  const segs = [{ tipo: 'antes' }];
+  TERCEIRO.forEach(f => segs.push(fase(f, f.tc, 'Terceiro sinal')));
+  const desc = cartas.map(([k, v]) => `${k}: ${minus(v)}`).join('. ');
+  segs.push(fase({ n: 'Improviso', t: min * 60, r: `Improvise com o que saiu. ${desc}.`, card: cartas.map(c => c[1]).join(' · '),
+    p: [`As cartas. ${desc}.`, 'Deixe cada carta mudar o corpo.', 'Se travar, escolha uma carta só e exagere.', 'O que está nascendo?'] }, min * 60, 'Baú de cena'));
+  segs.push(...fasesFixar()); segs.push({ tipo: 'nome' });
+  cortinaDaVez().forEach(f => segs.push(fase(f, f.t, 'Cortina', { cortina: true })));
+  segs.push({ tipo: 'depois' }, { tipo: 'fim' });
+  if (ctx.olhos) segs.splice(1, 0, { tipo: 'avisoOlhos' });
+  marcarSinos(segs);
+  return { tipo: 'bau', titulo: 'Tiragem', segs, origem: 'Baú de cena · Tiragem', reg: { id: uid(), data: new Date().toISOString(), tipo: 'bau', cartas: cartas.map(c => c[1]), duracao: `${min} min`, marcacoes: [] } };
 }
 function montarEmergencia(porta, dur, parada, intensidade) {
   const D = PORTAS[porta], fat = FATOR[dur], segs = [];
@@ -323,13 +646,13 @@ function montarEmergencia(porta, dur, parada, intensidade) {
   cort.forEach(f => segs.push(fase(f, f.t, 'Cortina', { cortina: true })));
   segs.push({ tipo: 'depoisEmerg' }, { tipo: 'ponte' }, { tipo: 'fim' });
   marcarSinos(segs);
-  return { tipo: 'emergencia', porta, titulo: D.nome, dur, segs, reg: { id: uid(), data: new Date().toISOString(), tipo: 'emergencia', porta, duracao: dur, parada: !!parada, antes: { intensidade }, marcacoes: [] } };
+  return { tipo: 'emergencia', porta, titulo: D.nome, dur, segs, origem: D.nome, reg: { id: uid(), data: new Date().toISOString(), tipo: 'emergencia', porta, duracao: dur, parada: !!parada, antes: { intensidade }, marcacoes: [] } };
 }
-function montarRepassar(lista) {
+function montarRepassar(lista, titulo = 'Repassar') {
   const t = E.ajustes.intervalo;
-  const segs = lista.map((m, i) => ({ tipo: 'fase', n: m.nome, grupo: `Repassar · ${i + 1} de ${lista.length}`, dur: t, r: m.como || '', cues: [{ at: 0, fala: m.nome }], sinos: 1, suave: true }));
+  const segs = lista.map((m, i) => ({ tipo: 'fase', n: m.nome, grupo: `${titulo} · ${i + 1} de ${lista.length}`, dur: t, r: m.como || '', cues: [{ at: 0, fala: m.nome }], sinos: 1, suave: true }));
   segs.push({ tipo: 'fim' });
-  return { tipo: 'repassar', titulo: 'Repassar', segs, reg: null };
+  return { tipo: 'repassar', titulo, segs, reg: null };
 }
 const minutos = segs => Math.round(segs.filter(s => s.tipo === 'fase').reduce((a, s) => a + s.dur, 0) / 60 + 0.5);
 
@@ -337,8 +660,9 @@ const minutos = segs => Math.round(segs.filter(s => s.tipo === 'fase').reduce((a
 let S = null, TIMER = null;
 const el = () => S.acum + (S.pausado ? 0 : (performance.now() - S.t0) / 1000 * VEL);
 function abrirSessao(sess) {
+  pararTambor();
   destravarAudio();
-  S = { ...sess, i: -1, pausado: false };
+  S = { ...sess, i: -1, pausado: false, abertasAntes: abertas(), coxiaAntes: coxiaConcluida(), geralAntes: geralFeito() };
   $('#sessao').classList.add('on'); document.body.style.overflow = 'hidden';
   manterAcesa();
   proximo();
@@ -349,6 +673,11 @@ function fecharSessao() {
   S = null; $('#sessao').classList.remove('on'); $('#sessao').innerHTML = ''; document.body.style.overflow = ''; render();
 }
 function proximo() { if (!S) return; S.i++; if (S.i >= S.segs.length) return fecharSessao(); entrar(); }
+function anterior() {
+  if (!S) return;
+  if (S.i > 0 && S.segs[S.i - 1].tipo === 'fase') S.i--;
+  entrar();
+}
 function entrar() {
   const seg = S.segs[S.i];
   if (seg.tipo === 'fase') {
@@ -375,8 +704,9 @@ function dispararCue(c) {
   if (c.sino) sino(1, true);
   falar(c.fala, false);
   const mostrar = c.card || (E.ajustes.conducao === 'rubrica' && c.sino ? c.fala : null);
-  if (mostrar) { const cd = $('#s-card'); if (cd) { cd.textContent = mostrar; cd.style.opacity = 1; clearTimeout(S.cardT); S.cardT = setTimeout(() => { const x = $('#s-card'); if (x) x.style.opacity = 0.35; }, 3500); } }
+  if (mostrar) { const cd = $('#s-card'); if (cd) { cd.textContent = mostrar; tamCard(cd); } }
 }
+function tamCard(cd) { const n = cd.textContent.length; cd.style.fontSize = n > 45 ? '22px' : n > 24 ? '26px' : '32px'; }
 function pausar() {
   if (!S) return;
   if (S.pausado) { S.t0 = performance.now(); S.pausado = false; if (temVoz()) speechSynthesis.resume(); }
@@ -401,56 +731,84 @@ function topo() { return `<div class="s-topo"><button onclick="sair()" aria-labe
 function renderFase(seg) {
   const temCortina = S.segs.some(s => s.cortina) && !seg.cortina;
   $('#sessao').innerHTML = `${topo()}
-  <div class="s-centro" id="s-centro">
+  <div class="s-centro">
     <div class="s-grupo">${esc(seg.grupo)}</div>
     <div class="s-nome">${esc(seg.n)}</div>
-    <div class="s-card" id="s-card"></div>
-    <div class="s-rub" id="s-rub">${esc(seg.r)}</div>
+    <div class="s-card" id="s-card">${esc(seg.card || '')}</div>
+    <div class="s-rub">${esc(seg.r)}</div>
     <div class="s-tempo" id="s-tempo"></div>
     <div class="s-prog"><i id="s-prog" style="width:0"></i></div>
   </div>
   <div class="s-ctrl">
+    <button onclick="anterior()" aria-label="Voltar uma fase">⏮</button>
     <button id="s-pausa" onclick="pausar()" aria-label="Pausar">⏸</button>
-    <button onclick="proximo()" aria-label="Pular fase">⏭</button>
-    ${temCortina ? '<button class="vinho" onclick="cortinaAgora()">Cortina</button>' : '<span style="min-width:64px"></span>'}
+    <button onclick="proximo()" aria-label="Avançar uma fase">⏭</button>
+    ${temCortina ? '<button class="vinho" onclick="cortinaAgora()">Cortina</button>' : '<span style="min-width:58px"></span>'}
   </div>`;
-  const mostrarRub = () => { const r = $('#s-rub'); if (!r) return; r.classList.remove('apagado'); clearTimeout(S.rubT); S.rubT = setTimeout(() => { const x = $('#s-rub'); if (x) x.classList.add('apagado'); }, 8000); };
-  $('#s-centro').onclick = mostrarRub; mostrarRub(); tick();
+  tamCard($('#s-card'));
+  tick();
 }
 
 function sugestoesNome(n = 3) { const usados = new Set(E.marcacoes.map(m => m.nome.toLowerCase())); return sortear(NOMES.filter(x => !usados.has(x.toLowerCase())), n); }
 function deslizador(id, rot, v = 5) { return `<div><div style="display:flex;justify-content:space-between"><span>${rot}</span><b id="${id}-v">${v}</b></div><input type="range" min="0" max="10" step="1" value="${v}" id="${id}" oninput="document.getElementById('${id}-v').textContent=this.value"></div>`; }
+function novaMarcacao(nome, como) {
+  const m = { id: uid(), nome, como, origem: S.origem, pratica: S.id || S.porta || S.tipo, data: new Date().toISOString() };
+  E.marcacoes.push(m); if (S.reg) S.reg.marcacoes.push(m.id); return m;
+}
 function renderForm(seg) {
   const box = $('#sessao'); if (temVoz()) speechSynthesis.cancel();
   const corpo = h => { box.innerHTML = `${topo()}<div class="s-form">${h}</div>`; };
   if (seg.tipo === 'antes') {
-    corpo(`<h2>Antes de abrir a cortina</h2><p class="mut">Como o corpo está agora?</p>
+    const geral = S.P && S.P.etapa === 'geral' && !S.geralAntes;
+    corpo(`${geral ? `<div class="cartao" style="background:#1e1d1b;border-color:#5F5E5A"><p style="margin:0;font-family:var(--serif)">${TEXTO_GERAL}</p></div>` : ''}
+      <h2>Antes de abrir a cortina</h2><p class="mut">Como o corpo está agora?</p>
       ${deslizador('f-en', 'Energia')}${deslizador('f-te', 'Tensão')}
       <button class="pri" id="f-ok">Começar</button><button class="link" id="f-pula">pular</button>`);
     $('#f-ok').onclick = () => { S.reg.antes = { energia: +$('#f-en').value, tensao: +$('#f-te').value }; proximo(); };
     $('#f-pula').onclick = proximo;
+  } else if (seg.tipo === 'avisoOlhos') {
+    corpo(`<div class="rot">Uma das rubricas sorteadas é de olhos fechados</div><h2>Antes de fechar os olhos</h2><p>${AVISO_OLHOS}</p><button class="pri" id="f-ok">Entendi</button>`);
+    $('#f-ok').onclick = proximo;
   } else if (seg.tipo === 'nome') {
     let sug = sugestoesNome(), esc1 = sug[0];
-    const origem = S.tipo === 'pratica' ? `Coxia · ${PRAT[S.id].nome}` : PORTAS[S.porta].nome;
     const desenha = () => {
       const nv = $('#f-nome') ? $('#f-nome').value : '', cv = $('#f-como') ? $('#f-como').value : '';
       corpo(`<div class="rot">Nova marcação</div><h2>Que nome ela tem?</h2>
         <div class="chips">${sug.map(n => `<button class="chip ${n === esc1 ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip" id="f-outros">outros ↻</button></div>
         <input type="text" id="f-nome" placeholder="ou escreva o seu">
         <div class="mut peq">Como se faz (opcional)</div><input type="text" id="f-como" placeholder="braços abertos, um pé só">
-        <div class="mut peq">Nasceu em: ${esc(origem)} · ${dataCurta(new Date())}</div>
+        <div class="mut peq">Nasceu em: ${esc(S.origem)} · ${dataCurta(new Date())}</div>
         <button class="pri" id="f-ok">Guardar</button><button class="link" id="f-nao">não guardar</button>`);
       $('#f-nome').value = nv; $('#f-como').value = cv;
       box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { esc1 = b.dataset.n; desenha(); });
       $('#f-outros').onclick = () => { sug = sugestoesNome(); esc1 = sug[0]; desenha(); };
-      $('#f-ok').onclick = () => {
-        const nome = $('#f-nome').value.trim() || esc1;
-        const m = { id: uid(), nome, como: $('#f-como').value.trim(), origem, pratica: S.id || S.porta, data: new Date().toISOString() };
-        E.marcacoes.push(m); if (S.reg) S.reg.marcacoes.push(m.id); salvar(); toast(`Marcação "${nome}" guardada`); proximo();
-      };
+      $('#f-ok').onclick = () => { const nome = $('#f-nome').value.trim() || esc1; novaMarcacao(nome, $('#f-como').value.trim()); salvar(); toast(`Marcação "${nome}" guardada`); proximo(); };
       $('#f-nao').onclick = proximo;
     };
     desenha();
+  } else if (seg.tipo === 'nomeCena') {
+    const n = seg.n, rot = seg.rot || Array.from({ length: n }, (_, i) => `Momento ${i + 1}`), sug = sugestoesNome(n);
+    corpo(`<div class="rot">Nova cena</div><h2>Os momentos da cena</h2><p class="mut peq" style="margin:0">Cada momento vira uma marcação. Deixe em branco para usar o nome sugerido.</p>
+      ${rot.map((r, i) => `<div><div class="mut peq">${esc(r)}</div><input type="text" id="f-m${i}" placeholder="${esc(sug[i] || 'Momento ' + (i + 1))}"></div>`).join('')}
+      <div><div class="mut peq">Nome da cena</div><input type="text" id="f-cena" placeholder="${esc(S.titulo)}"></div>
+      <div class="mut peq">Nasceu em: ${esc(S.origem)} · ${dataCurta(new Date())}</div>
+      <button class="pri" id="f-ok">Guardar a cena</button><button class="link" id="f-nao">não guardar</button>`);
+    $('#f-ok').onclick = () => {
+      const ids = rot.map((r, i) => novaMarcacao($(`#f-m${i}`).value.trim() || sug[i] || `Momento ${i + 1}`, r).id);
+      const nome = $('#f-cena').value.trim() || S.titulo;
+      E.cenas.push({ id: uid(), nome, marcacoes: ids, origem: S.origem, data: new Date().toISOString() });
+      salvar(); toast(`Cena "${nome}" guardada`); proximo();
+    };
+    $('#f-nao').onclick = proximo;
+  } else if (seg.tipo === 'novoTipo') {
+    corpo(`<div class="rot">Novo tipo</div><h2>Quem é ele?</h2>
+      <div><div class="mut peq">Nome</div><input type="text" id="f-tn" placeholder="O Atrasado"></div>
+      <div><div class="mut peq">Centro (a parte que vai na frente)</div><input type="text" id="f-tc" placeholder="o relógio de pulso"></div>
+      <div><div class="mut peq">Como anda</div><input type="text" id="f-ta" placeholder="aos pulinhos, sempre olhando para trás"></div>
+      <div><div class="mut peq">Mania</div><input type="text" id="f-tm" placeholder="confere os bolsos"></div>
+      <button class="pri" id="f-ok">Guardar o tipo</button><button class="link" id="f-nao">pular</button>`);
+    $('#f-ok').onclick = () => { const nome = $('#f-tn').value.trim(); if (nome) { E.tipos.push({ id: uid(), nome, centro: $('#f-tc').value.trim(), andar: $('#f-ta').value.trim(), mania: $('#f-tm').value.trim() }); salvar(); toast(`${nome} entrou nos sorteios`); } proximo(); };
+    $('#f-nao').onclick = proximo;
   } else if (seg.tipo === 'perguntaFixar') {
     corpo(`<h2>Fixar?</h2><p class="mut">Esse gesto lento pode virar marcação. Quer fixá-lo?</p><button class="pri" id="f-sim">Sim, fixar</button><button id="f-nao">Não, seguir para a cortina</button>`);
     falar('Esse gesto lento pode virar marcação. Quer fixá-lo?', true);
@@ -469,8 +827,10 @@ function renderForm(seg) {
     $('#f-sim').onclick = () => { const fs = fasesFixar('Sobrou alguma coisa no corpo? Um gesto, um peso, um jeito de estar. Comece por ele.'); fs.forEach(f => { f.sinos = 1; f.suave = true; }); S.segs.splice(S.i + 1, 0, ...fs, { tipo: 'nome' }); proximo(); };
     $('#f-nao').onclick = proximo;
   } else if (seg.tipo === 'fim') {
+    const novas = (S.novas || []).map(k => { const [tr, et] = k.split(':'); return `${NOME_ETAPA[et]} de ${TRILHA_INFO[tr].nome}`; });
     corpo(`<h2>${S.tipo === 'repassar' ? 'Repertório repassado.' : 'Ensaio encerrado.'}</h2>
       ${S.abriuCoxia ? `<div class="cartao" style="background:#1e1d1b;border-color:#3a3936"><p style="margin:0">${TEXTO_PASSAGEM}</p></div>` : ''}
+      ${!S.abriuCoxia && novas.length ? `<div class="cartao" style="background:#1e1d1b;border-color:#3a3936"><p style="margin:0">Abriu: ${novas.join(', ')}.</p></div>` : ''}
       <button class="pri" id="f-ok">Voltar ao palco</button>`);
     if (S.tipo !== 'repassar') sino(1, true);
     $('#f-ok').onclick = fecharSessao;
@@ -478,16 +838,17 @@ function renderForm(seg) {
 }
 function concluir() {
   if (!S.reg || S.concluida) return;
-  S.concluida = true; const antes = coxiaConcluida();
+  S.concluida = true;
   E.sessoes.push(S.reg);
   if (S.tipo === 'pratica') { const p = E.progresso[S.id] || { n: 0 }; p.n++; p.ult = S.reg.data; E.progresso[S.id] = p; }
   salvar();
-  if (!antes && coxiaConcluida()) S.abriuCoxia = true;
+  if (!S.coxiaAntes && coxiaConcluida()) S.abriuCoxia = true;
+  S.novas = abertas().filter(k => !S.abertasAntes.includes(k) && !k.endsWith(':leitura'));
 }
 
 /* ================= EMERGÊNCIA (entrada) ================= */
 function abrirPorta(porta) {
-  destravarAudio();
+  pararTambor(); destravarAudio();
   const D = PORTAS[porta]; let dur = E.ajustes.duracao, parada = false, inten = 6;
   const box = $('#sessao'); box.classList.add('on'); document.body.style.overflow = 'hidden';
   const primeira = porta === 'briga' && !E.ajustes.regrasBriga;
@@ -514,82 +875,115 @@ function abrirPorta(porta) {
 }
 document.querySelectorAll('#faixa button').forEach(b => b.onclick = () => abrirPorta(b.dataset.porta));
 
+/* ================= TAMBOR SOLTO (Baú) ================= */
+let TAMBOR = null;
+function tocarTambor(bpm, padrao) {
+  pararTambor(); destravarAudio(); let k = 0;
+  const passo = () => { const forte = padrao === 'tres' ? k % 3 === 0 : padrao === 'dois' ? k % 2 === 0 : true; if (padrao === 'quebrado' && Math.random() < 0.25) { k++; return; } batida(forte); k++; };
+  passo(); TAMBOR = setInterval(passo, 60000 / bpm); manterAcesa();
+}
+function pararTambor() { if (TAMBOR) { clearInterval(TAMBOR); TAMBOR = null; soltarTela(); } }
+
 /* ================= ABAS ================= */
-let aba = 'palco', durHoje = null;
+let aba = 'palco', durHoje = null, trilhaAtual = null, repTab = 'marcacoes';
 document.querySelectorAll('nav.abas button').forEach(b => b.onclick = () => { aba = b.dataset.aba; render(); scrollTo(0, 0); });
-function proximaCoxia() {
+function sugestao() {
   if (!coxiaConcluida()) return COXIA.find(p => vezes(p.id) === 0) || COXIA[0];
-  return [...COXIA].sort((a, b) => (vezes(a.id) - vezes(b.id)) || ((E.progresso[a.id]?.ult || '') < (E.progresso[b.id]?.ult || '') ? -1 : 1))[0];
+  const ult = tr => Math.max(0, ...PRATS.filter(p => p.trilha === tr).map(p => Date.parse(E.progresso[p.id]?.ult || '') || 0));
+  const tr = [...TRILHA_IDS].sort((a, b) => ult(a) - ult(b))[0];
+  const ets = ETAPAS.filter(e => etapaAberta(tr, e)); const et = ets[ets.length - 1];
+  return [...praticasDe(tr, et)].sort((a, b) => vezes(a.id) - vezes(b.id))[0];
 }
 function render() {
   document.body.classList.toggle('claro', E.ajustes.aparencia === 'claro');
-  document.querySelectorAll('nav.abas button').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba || (aba === 'ajustes' && b.dataset.aba === 'palco')));
+  const real = { ajustes: 'palco', bau: 'palco', trilha: 'trilhas' }[aba] || aba;
+  document.querySelectorAll('nav.abas button').forEach(b => b.classList.toggle('ativa', b.dataset.aba === real));
   const m = $('#main');
   if (!E.ajustes.boasVindas) return boasVindas();
-  if (aba === 'palco') m.innerHTML = vPalco();
-  else if (aba === 'trilhas') m.innerHTML = vTrilhas();
-  else if (aba === 'repertorio') m.innerHTML = vRepertorio();
-  else if (aba === 'diario') m.innerHTML = vDiario();
-  else if (aba === 'ajustes') m.innerHTML = vAjustes();
+  if (aba !== 'bau') pararTambor();
+  m.innerHTML = ({ palco: vPalco, trilhas: vTrilhas, trilha: vTrilha, repertorio: vRepertorio, diario: vDiario, ajustes: vAjustes, bau: vBau }[aba] || vPalco)();
   ligar();
 }
-function segsSimulados(id, dur) { const v = E.ajustes.cortinaVez; const s = montarPratica(id, dur); E.ajustes.cortinaVez = v; salvar(); return s.segs; }
+function segsSimulados(id, dur, opc) { const v = E.ajustes.cortinaVez; const s = montarPratica(id, dur, opc); E.ajustes.cortinaVez = v; salvar(); return s.segs; }
 function vPalco() {
-  const P = proximaCoxia(); const dur = durHoje || E.ajustes.duracao;
+  const P = sugestao(); const dur = durHoje || E.ajustes.duracao;
   const min = minutos(segsSimulados(P.id, dur));
   const ultima = E.marcacoes[E.marcacoes.length - 1];
+  const conc = coxiaConcluida();
+  const cria = P.fixa === 'sim' ? ' · cria uma marcação' : (P.fixa && P.fixa.cena ? ' · cria uma cena' : '');
   return `<div style="display:flex;justify-content:space-between;align-items:center"><span class="rot">Ensaio de hoje</span><button class="link" data-ir="ajustes">⚙ ajustes</button></div>
   <div class="cartao">
-    <div class="rot">Coxia · ${coxiaConcluida() ? 'repetir' : `${coxiaFeitas()} de 6 para abrir as trilhas`}</div>
+    <div class="rot">${P.trilha === 'coxia' ? `Coxia · ${conc ? 'repetir' : `${coxiaFeitas()} de 6 para abrir as trilhas`}` : esc(rotuloPratica(P))}</div>
     <h2 style="font-size:26px">${esc(P.nome)}</h2>
     <div class="mut">${esc(P.resumo)}</div>
     <div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === dur ? 'on' : ''}" data-dur="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
-    <div class="mut peq" style="margin-bottom:12px">cerca de ${min} minutos${P.fixa === 'sim' ? ' · cria uma marcação' : ''}</div>
+    <div class="mut peq" style="margin-bottom:12px">cerca de ${min} minutos${cria}</div>
     <button class="pri" style="width:100%;padding:14px" data-abrir="${P.id}">▶ Abrir a cortina</button>
   </div>
   <button class="link" data-ir="trilhas">outra prática ›</button>
-  ${coxiaConcluida() ? `<p class="peq mut">As oito trilhas chegam na próxima etapa do protótipo. Enquanto isso, repita a Coxia e use as portas de emergência.</p>` : ''}
   <div class="grade2" style="margin-top:14px">
-    <button data-breve="bau" class="${coxiaConcluida() ? '' : 'cad'}">Baú de cena</button>
+    <button data-bau class="${conc ? '' : 'cad'}">Baú de cena</button>
     <button data-breve="direcao">Conduzir um grupo</button>
   </div>
   ${E.ajustes.lembrete && ultima ? `<p class="peq mut" style="margin-top:18px">Última marcação: <b>${esc(ultima.nome)}</b> · ${dataCurta(ultima.data)} · <button class="link" data-repassar="3">repassar</button></p>` : ''}`;
 }
+function bolinhas(tr) { return ETAPAS.map(et => `<i class="bol ${!etapaAberta(tr, et) ? 'x' : soma(tr, et) ? 'f' : ''}"></i>`).join(''); }
 function vTrilhas() {
   const feitas = coxiaFeitas(), conc = coxiaConcluida();
   return `<div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Coxia</h2><span class="peq" style="color:var(--amb)">${conc ? 'concluída' : `${feitas} de 6`}</span></div>
-    <div>${COXIA.map(p => `<i class="bol ${vezes(p.id) ? 'f' : ''}" style="margin:0 4px 0 0"></i>`).join('')}</div>
-    ${COXIA.map(p => `<div class="linha toque" data-ficha="${p.id}"><span>${esc(p.nome)}${p.fixa === 'sim' ? ' <span class="peq mut">· marcação</span>' : ''}</span><span class="peq mut">${vezes(p.id) ? `${vezes(p.id)}×` : ''} ›</span></div>`).join('')}
+    ${conc ? `<button class="link" data-ir-trilha="coxia">ver as práticas da Coxia ›</button>` : `<div>${COXIA.map(p => `<i class="bol ${vezes(p.id) ? 'f' : ''}" style="margin:0 4px 0 0"></i>`).join('')}</div>
+    ${COXIA.map(p => `<div class="linha toque" data-ficha="${p.id}"><span>${esc(p.nome)}${p.fixa === 'sim' ? ' <span class="peq mut">· marcação</span>' : ''}</span><span class="peq mut">${vezes(p.id) ? `${vezes(p.id)}×` : ''} ›</span></div>`).join('')}`}
   </div>
-  <div class="rot" style="margin-top:18px">Trilhas</div>
-  ${TRILHAS.map(t => `<div class="linha cad"><span>${t}</span><span class="peq">${conc ? 'Etapa 2' : 'fechada'}</span></div>`).join('')}
-  <div class="linha cad"><span>Dramaturgia</span><span class="peq">fechada · ${E.marcacoes.length} de 10 marcações</span></div>
-  <p class="peq mut">${conc ? 'As trilhas estão abertas no desenho, mas o conteúdo chega na Etapa 2 do protótipo.' : 'As trilhas se abrem quando você fizer 6 das 8 práticas da Coxia.'}</p>`;
+  <div style="display:flex;justify-content:space-between;margin-top:18px"><span class="rot">Trilhas</span><span class="peq mut">Leitura · Corrido · Geral</span></div>
+  ${TRILHA_IDS.map(tr => `<div class="linha ${conc ? 'toque' : 'cad'}" ${conc ? `data-ir-trilha="${tr}"` : ''}><span>${TRILHA_INFO[tr].nome}</span><span>${bolinhas(tr)}</span></div>`).join('')}
+  <div class="linha cad"><span>Dramaturgia</span><span class="peq">Etapa 3 · ${E.marcacoes.length} de 10 marcações</span></div>
+  <p class="peq mut">${conc ? 'Bolinha cheia: etapa já ensaiada. Vazia: aberta. Apagada: ainda fechada.' : 'As trilhas se abrem quando você fizer 6 das 8 práticas da Coxia.'}</p>`;
+}
+function vTrilha() {
+  const tr = trilhaAtual, I = TRILHA_INFO[tr];
+  if (tr === 'coxia') return `<button class="link" data-ir="trilhas">‹ trilhas</button><h2>Coxia</h2>${COXIA.map(p => `<div class="linha toque" data-ficha="${p.id}"><span>${esc(p.nome)}</span><span class="peq mut">${vezes(p.id) ? `${vezes(p.id)}×` : ''} ›</span></div>`).join('')}`;
+  const falta = et => { const ant = et === 'corrido' ? 'leitura' : 'corrido'; const n = Math.max(0, 2 - soma(tr, ant)); return etapaAberta(tr, ant) ? `abre com mais ${n} ${n === 1 ? 'sessão' : 'sessões'} do ${NOME_ETAPA[ant]}` : 'fechada'; };
+  return `<button class="link" data-ir="trilhas">‹ trilhas</button>
+  <h2 style="font-size:28px">${I.nome}</h2><p class="mut">${esc(I.texto)}</p>
+  ${tr === 'mascaras' ? `<div class="cartao"><div class="rot">Os tipos</div>${L('tipos').map(t => `<div class="peq" style="margin:6px 0"><b>${esc(t.nome)}</b> <span class="mut">${esc(t.dica)}</span></div>`).join('')}</div>` : ''}
+  ${ETAPAS.map(et => { const ab = etapaAberta(tr, et); return `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px"><span class="rot">${NOME_ETAPA[et]}</span><span class="peq ${ab ? '' : 'mut'}">${ab ? 'aberta' : falta(et)}</span></div>
+    ${praticasDe(tr, et).map(p => `<div class="linha ${ab ? 'toque' : 'cad'}" ${ab ? `data-ficha="${p.id}"` : ''}><div><div>${esc(p.nome)}</div><div class="peq mut">${esc(p.resumo)}</div></div><span class="peq mut">${vezes(p.id) ? `${vezes(p.id)}×` : ''} ${ab ? '›' : ''}</span></div>`).join('')}`; }).join('')}
+  ${I.cuidados ? `<p class="peq"><b>Cuidados:</b> ${esc(I.cuidados)}</p>` : ''}`;
 }
 function abrirFicha(id) {
-  const P = PRAT[id]; let dur = E.ajustes.duracao;
+  const P = PRAT[id]; let dur = E.ajustes.duracao, semQ = E.ajustes.semQueda;
   const f = document.createElement('div'); f.className = 'folha';
+  const I = TRILHA_INFO[P.trilha];
   const desenha = () => {
-    const segs = segsSimulados(id, dur); const fat = FATOR[dur];
+    const segs = segsSimulados(id, dur, { semQueda: semQ }); const fat = FATOR[dur];
     const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    f.innerHTML = `<div><div class="rot">Coxia</div><h2 style="font-size:26px">${esc(P.nome)}</h2><p class="mut">${esc(P.resumo)}</p>
+    const cria = P.fixa === 'sim' ? ', marcação' : P.fixa && P.fixa.cena ? ', cena' : '';
+    f.innerHTML = `<div><div class="rot">${esc(rotuloPratica(P))}</div><h2 style="font-size:26px">${esc(P.nome)}</h2><p class="mut">${esc(P.resumo)}</p>
       ${P.fases.map(x => `<div class="linha"><span>${esc(x.n)}</span><span class="peq mut">${mmss(escala(x.t, fat))}</span></div>`).join('')}
-      ${P.cuidados ? `<p class="peq"><b>Cuidados:</b> ${esc(P.cuidados)}</p>` : ''}
-      <p class="peq mut"><b>Em grupo:</b> ${esc(P.grupo)}</p>
+      ${P.cuidados || I.cuidados ? `<p class="peq"><b>Cuidados:</b> ${esc(P.cuidados || I.cuidados)}</p>` : ''}
+      ${P.grupo || I.grupo ? `<p class="peq mut"><b>Em grupo:</b> ${esc(P.grupo || I.grupo)}</p>` : ''}
+      ${P.semQueda ? `<label class="op"><input type="checkbox" id="fi-sq" ${semQ ? 'checked' : ''}> Versão sem queda (sentar devagar)</label>` : ''}
       <div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === dur ? 'on' : ''}" data-d="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
-      <p class="peq mut">Sessão completa: cerca de ${minutos(segs)} minutos (com Terceiro sinal${P.fixa === 'sim' ? ', marcação' : ''} e Cortina).</p>
+      <p class="peq mut">Sessão completa: cerca de ${minutos(segs)} minutos (com Terceiro sinal${cria} e Cortina).</p>
       <button class="pri" style="width:100%;padding:14px" id="fi-ok">▶ Abrir a cortina</button>
       <button class="link" id="fi-x" style="margin-top:10px">fechar</button></div>`;
     f.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dur = b.dataset.d; desenha(); });
-    f.querySelector('#fi-ok').onclick = () => { f.remove(); abrirSessao(montarPratica(id, dur)); };
+    if (f.querySelector('#fi-sq')) f.querySelector('#fi-sq').onchange = e => { semQ = e.target.checked; };
+    f.querySelector('#fi-ok').onclick = () => { f.remove(); abrirSessao(montarPratica(id, dur, { semQueda: semQ })); };
     f.querySelector('#fi-x').onclick = () => f.remove();
   };
   f.onclick = e => { if (e.target === f) f.remove(); };
   desenha(); document.body.appendChild(f);
 }
+const nomeMarc = id => (E.marcacoes.find(m => m.id === id) || {}).nome || '(apagada)';
 function vRepertorio() {
-  const ms = [...E.marcacoes].reverse();
-  return `<div class="chips"><span class="chip on">Marcações (${ms.length})</span><span class="chip cad">Cenas · Etapa 2</span><span class="chip cad">Peças · Etapa 3</span></div>
+  const ms = [...E.marcacoes].reverse(), cs = [...E.cenas].reverse();
+  const abas = `<div class="chips"><button class="chip ${repTab === 'marcacoes' ? 'on' : ''}" data-rep="marcacoes">Marcações (${ms.length})</button><button class="chip ${repTab === 'cenas' ? 'on' : ''}" data-rep="cenas">Cenas (${cs.length})</button><span class="chip cad">Peças · Etapa 3</span></div>`;
+  if (repTab === 'cenas') return `${abas}
+    <button data-montar style="width:100%">+ montar uma cena</button>
+    <p class="peq mut">Uma cena é uma sequência de marcações. Elas nascem nas práticas do Geral, ou você monta aqui.</p>
+    ${cs.length ? cs.map(c => `<div class="linha toque" data-cena="${c.id}"><div><div>${esc(c.nome)}</div><div class="peq mut">${c.marcacoes.map(nomeMarc).map(esc).join(' → ')}</div><div class="peq mut">${esc(c.origem)} · ${dataCurta(c.data)}</div></div><span class="mut">›</span></div>`).join('') : '<div class="cartao"><p style="margin:0">Nenhuma cena ainda.</p></div>'}`;
+  return `${abas}
   ${ms.length ? `<div class="grade2"><button data-repassar="3">▶ Últimas 3</button><button data-repassar="all">▶ Todas</button></div>
   <p class="peq mut">Repassar: cada marcação é anunciada e dura ${E.ajustes.intervalo} s (muda nos ajustes).</p>` : `<div class="cartao"><p style="margin:0">Seu repertório ainda está vazio. A primeira marcação nasce na prática <b>Estátuas</b> da Coxia.</p></div>`}
   ${ms.map(m => `<div class="linha toque" data-marc="${m.id}"><div><div>${esc(m.nome)}</div>${m.como ? `<div class="peq mut">${esc(m.como)}</div>` : ''}<div class="peq mut">${esc(m.origem)} · ${dataCurta(m.data)}</div></div><span class="mut">›</span></div>`).join('')}`;
@@ -606,19 +1000,53 @@ function editarMarcacao(id) {
   document.body.appendChild(f);
   f.querySelector('#em-ok').onclick = () => { m.nome = f.querySelector('#em-n').value.trim() || m.nome; m.como = f.querySelector('#em-c').value.trim(); salvar(); f.remove(); render(); };
   f.querySelector('#em-x').onclick = () => f.remove();
-  f.querySelector('#em-del').onclick = () => { if (confirm(`Apagar a marcação "${m.nome}"? Não dá para desfazer.`)) { E.marcacoes = E.marcacoes.filter(x => x.id !== id); salvar(); f.remove(); render(); } };
+  f.querySelector('#em-del').onclick = () => { if (confirm(`Apagar a marcação "${m.nome}"? Não dá para desfazer.`)) { E.marcacoes = E.marcacoes.filter(x => x.id !== id); E.cenas.forEach(c => c.marcacoes = c.marcacoes.filter(x => x !== id)); salvar(); f.remove(); render(); } };
+}
+function abrirCena(id) {
+  const c = E.cenas.find(x => x.id === id); if (!c) return;
+  const f = document.createElement('div'); f.className = 'folha';
+  f.innerHTML = `<div><div class="rot">Cena</div><h2>${esc(c.nome)}</h2><p class="peq mut">${esc(c.origem)} · ${dataCurta(c.data)}</p>
+    ${c.marcacoes.map((x, i) => `<div class="linha"><span>${i + 1}. ${esc(nomeMarc(x))}</span></div>`).join('')}
+    <button class="pri" id="ce-tocar" style="width:100%;margin-top:14px">▶ Tocar a cena</button>
+    <div class="grade2" style="margin-top:10px"><button id="ce-ren">Renomear</button><button id="ce-x">Fechar</button></div>
+    <button class="link" id="ce-del" style="margin-top:14px">apagar cena (as marcações ficam)</button></div>`;
+  f.onclick = e => { if (e.target === f) f.remove(); };
+  document.body.appendChild(f);
+  f.querySelector('#ce-tocar').onclick = () => { const ms = c.marcacoes.map(x => E.marcacoes.find(m => m.id === x)).filter(Boolean); f.remove(); if (ms.length) abrirSessao(montarRepassar(ms, c.nome)); };
+  f.querySelector('#ce-ren').onclick = () => { const n = prompt('Novo nome da cena', c.nome); if (n && n.trim()) { c.nome = n.trim(); salvar(); f.remove(); render(); } };
+  f.querySelector('#ce-x').onclick = () => f.remove();
+  f.querySelector('#ce-del').onclick = () => { if (confirm(`Apagar a cena "${c.nome}"? As marcações continuam no repertório.`)) { E.cenas = E.cenas.filter(x => x.id !== id); salvar(); f.remove(); render(); } };
+}
+function montarCena() {
+  if (E.marcacoes.length < 2) return toast('Uma cena precisa de pelo menos duas marcações.');
+  const ordem = []; const f = document.createElement('div'); f.className = 'folha';
+  const desenha = () => {
+    f.innerHTML = `<div><div class="rot">Montar cena</div><h2>Escolha as marcações, na ordem</h2>
+      ${[...E.marcacoes].reverse().map(m => { const i = ordem.indexOf(m.id); return `<div class="linha toque" data-om="${m.id}"><span>${esc(m.nome)}</span><b style="color:var(--amb)">${i >= 0 ? i + 1 : ''}</b></div>`; }).join('')}
+      <div class="mut peq" style="margin-top:12px">Nome da cena</div><input type="text" id="mc-n" placeholder="Minha cena">
+      <div class="grade2" style="margin-top:14px"><button class="pri" id="mc-ok">Guardar</button><button id="mc-x">Cancelar</button></div></div>`;
+    f.querySelectorAll('[data-om]').forEach(b => b.onclick = () => { const id = b.dataset.om, i = ordem.indexOf(id); if (i >= 0) ordem.splice(i, 1); else ordem.push(id); const n = f.querySelector('#mc-n').value; desenha(); f.querySelector('#mc-n').value = n; });
+    f.querySelector('#mc-ok').onclick = () => { if (ordem.length < 2) return toast('Escolha pelo menos duas marcações.'); E.cenas.push({ id: uid(), nome: f.querySelector('#mc-n').value.trim() || 'Minha cena', marcacoes: [...ordem], origem: 'Montada no repertório', data: new Date().toISOString() }); salvar(); f.remove(); repTab = 'cenas'; render(); };
+    f.querySelector('#mc-x').onclick = () => f.remove();
+  };
+  f.onclick = e => { if (e.target === f) f.remove(); };
+  desenha(); document.body.appendChild(f);
 }
 let filtroDiario = 'todas';
+function nomeSessao(s) {
+  if (s.tipo === 'pratica') { const P = PRAT[s.pratica]; return P ? (P.trilha === 'coxia' ? P.nome : `${TRILHA_INFO[P.trilha].nome} · ${P.nome}`) : s.pratica; }
+  if (s.tipo === 'bau') return `Baú de cena · ${(s.cartas || []).join(', ')}`;
+  return PORTAS[s.porta]?.nome || s.porta;
+}
 function vDiario() {
   let ss = [...E.sessoes].reverse();
-  if (filtroDiario === 'coxia') ss = ss.filter(s => s.tipo === 'pratica');
+  if (filtroDiario === 'ensaios') ss = ss.filter(s => s.tipo !== 'emergencia');
   if (filtroDiario === 'emergencia') ss = ss.filter(s => s.tipo === 'emergencia');
   if (filtroDiario === 'palavra') ss = ss.filter(s => s.palavra);
-  const nomeS = s => s.tipo === 'pratica' ? (PRAT[s.pratica]?.nome || s.pratica) : (PORTAS[s.porta]?.nome || s.porta);
   const num = s => s.tipo === 'emergencia' ? (s.depois ? `intensidade ${s.antes.intensidade} → ${s.depois.intensidade}` : `intensidade ${s.antes.intensidade}`) : (s.antes && s.depois ? `energia ${s.antes.energia}→${s.depois.energia} · tensão ${s.antes.tensao}→${s.depois.tensao}` : '');
   return `${E.ajustes.grafico ? vGrafico() : ''}
-  <div class="chips">${[['todas', 'Todas'], ['coxia', 'Coxia'], ['emergencia', 'Emergência'], ['palavra', 'Com palavra']].map(([k, r]) => `<button class="chip ${filtroDiario === k ? 'on' : ''}" data-filtro="${k}">${r}</button>`).join('')}</div>
-  ${ss.length ? ss.map(s => `<div class="linha"><div><div>${esc(nomeS(s))}${s.interrompida ? ' <span class="peq mut">· interrompido</span>' : ''}</div><div class="peq mut">${dataCurta(s.data)} · ${NOME_DUR[s.duracao] || ''}${num(s) ? ' · ' + num(s) : ''}</div></div>${s.palavra ? `<span style="font-family:var(--serif);color:var(--amb)">${esc(s.palavra)}</span>` : ''}</div>`).join('') : '<p class="mut">Nenhum ensaio aqui ainda.</p>'}`;
+  <div class="chips">${[['todas', 'Todas'], ['ensaios', 'Ensaios'], ['emergencia', 'Emergência'], ['palavra', 'Com palavra']].map(([k, r]) => `<button class="chip ${filtroDiario === k ? 'on' : ''}" data-filtro="${k}">${r}</button>`).join('')}</div>
+  ${ss.length ? ss.map(s => `<div class="linha"><div><div>${esc(nomeSessao(s))}${s.interrompida ? ' <span class="peq mut">· interrompido</span>' : ''}</div><div class="peq mut">${dataCurta(s.data)} · ${NOME_DUR[s.duracao] || s.duracao || ''}${num(s) ? ' · ' + num(s) : ''}</div></div>${s.palavra ? `<span style="font-family:var(--serif);color:var(--amb)">${esc(s.palavra)}</span>` : ''}</div>`).join('') : '<p class="mut">Nenhum ensaio aqui ainda.</p>'}`;
 }
 function vGrafico() {
   const linhas = [], f1 = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -628,13 +1056,32 @@ function vGrafico() {
     const a = ss.reduce((x, s) => x + s.antes.intensidade, 0) / ss.length, d = ss.reduce((x, s) => x + s.depois.intensidade, 0) / ss.length;
     linhas.push(`<div style="margin:8px 0"><div class="peq">${D.nome} <span class="mut">· ${ss.length} vez${ss.length > 1 ? 'es' : ''} · de ${f1(a)} para ${f1(d)}</span></div><div class="barra"><i style="width:${a * 10}%;opacity:.35"></i></div><div class="barra" style="margin-top:-6px"><i style="width:${d * 10}%"></i></div></div>`);
   });
-  const ps = E.sessoes.filter(s => s.tipo === 'pratica' && s.antes && s.depois && !s.interrompida);
+  const ps = E.sessoes.filter(s => s.tipo !== 'emergencia' && s.antes && s.depois && !s.interrompida);
   if (ps.length) {
     const de = ps.reduce((x, s) => x + s.depois.energia - s.antes.energia, 0) / ps.length, dt = ps.reduce((x, s) => x + s.depois.tensao - s.antes.tensao, 0) / ps.length;
     const sn = v => (v > 0 ? '+' : '') + f1(v);
-    linhas.push(`<div class="peq" style="margin-top:8px">Coxia <span class="mut">· ${ps.length} ensaio${ps.length > 1 ? 's' : ''} · energia ${sn(de)} · tensão ${sn(dt)} em média</span></div>`);
+    linhas.push(`<div class="peq" style="margin-top:8px">Ensaios <span class="mut">· ${ps.length} · energia ${sn(de)} · tensão ${sn(dt)} em média</span></div>`);
   }
   return `<div class="cartao"><div class="rot">Resumo</div>${linhas.length ? linhas.join('') : '<p class="peq mut" style="margin:6px 0 0">Ainda não há sessões completas para resumir.</p>'}</div>`;
+}
+let bauIngr = ['figurinos', 'luzes', 'cenarios'], bauMin = 6, bauBpm = 90, bauPadrao = 'pulso', bauDados = null, bauCarta = null;
+function vBau() {
+  const ING = [['figurinos', 'Figurino'], ['luzes', 'Luz'], ['cenarios', 'Cenário'], ['rubricas', 'Rubrica'], ['numeros', 'Número da Trupe']];
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>Baú de cena</h2><button class="link" data-ir="palco">voltar</button></div>
+  <div class="cartao"><div class="rot">Tiragem</div><p class="peq mut" style="margin:4px 0">O app sorteia uma carta de cada ingrediente, e você improvisa com elas.</p>
+    <div class="chips">${ING.map(([k, r]) => `<button class="chip ${bauIngr.includes(k) ? 'on' : ''}" data-ing="${k}">${r}</button>`).join('')}</div>
+    <div class="chips">${[4, 6, 8].map(m => `<button class="chip ${m === bauMin ? 'on' : ''}" data-bmin="${m}">${m} min de improviso</button>`).join('')}</div>
+    <button class="pri" style="width:100%" data-tiragem>▶ Tirar as cartas e abrir a cortina</button></div>
+  <div class="cartao"><div class="rot">Dados</div>
+    ${bauDados ? `<div class="grande">${esc(bauDados[0])}</div><div class="grande" style="font-size:22px">${esc(bauDados[1])}</div><div class="grande" style="font-size:18px">${esc(bauDados[2])}</div>` : '<p class="peq mut">Parte do corpo, qualidade e nível.</p>'}
+    <button style="width:100%" data-dados>Rolar os dados</button></div>
+  <div class="cartao"><div class="rot">Cartas de estratégia</div><p class="peq mut" style="margin:4px 0">Para destravar no meio de qualquer ensaio.</p>
+    ${bauCarta ? `<div class="grande">${esc(bauCarta)}</div>` : ''}<button style="width:100%" data-carta>Tirar uma carta</button></div>
+  <div class="cartao"><div class="rot">Tambor</div>
+    <div class="peq">Andamento: <b id="bt-v">${bauBpm}</b> batidas por minuto</div><input type="range" id="bt-bpm" min="50" max="170" step="2" value="${bauBpm}">
+    <div class="chips">${[['pulso', 'Pulso'], ['dois', 'Dois'], ['tres', 'Três'], ['quebrado', 'Quebrado']].map(([k, r]) => `<button class="chip ${k === bauPadrao ? 'on' : ''}" data-bpad="${k}">${r}</button>`).join('')}</div>
+    <button class="${TAMBOR ? 'vinho' : 'pri'}" style="width:100%" data-tambor>${TAMBOR ? '■ Parar' : '▶ Tocar'}</button></div>
+  <div class="cartao"><div class="rot">Meus tipos</div>${E.tipos.length ? E.tipos.map(t => `<div class="linha"><div><div>${esc(t.nome)}</div><div class="peq mut">${esc([t.centro, t.andar, t.mania].filter(Boolean).join(' · '))}</div></div><button class="link" data-deltipo="${t.id}">apagar</button></div>`).join('') : '<p class="peq mut" style="margin:4px 0 0">Os tipos que você inventar na prática Seu tipo (Máscaras) aparecem aqui e entram nos sorteios.</p>'}</div>`;
 }
 function vAjustes() {
   const A = E.ajustes, vs = vozesPt();
@@ -647,16 +1094,19 @@ function vAjustes() {
     ${rng('aj-taxa', 'Velocidade da voz', 0.7, 1.3, 0.05, A.taxa)}
     <button id="aj-ouvir">Ouvir um exemplo</button>
   </div>
-  <div class="cartao"><div class="rot">Volumes</div>${rng('aj-vs', 'Sinos', 0, 1, 0.05, A.volSino)}${rng('aj-vt', 'Tambor', 0, 1, 0.05, A.volTambor)}${rng('aj-vv', 'Voz', 0, 1, 0.05, A.volVoz)}<button id="aj-sino">Tocar o sino</button></div>
+  <div class="cartao"><div class="rot">Volumes</div>${rng('aj-vs', 'Sinos', 0, 1, 0.05, A.volSino)}${rng('aj-vt', 'Tambor', 0, 1, 0.05, A.volTambor)}${rng('aj-vv', 'Voz', 0, 1, 0.05, A.volVoz)}<div class="grade2"><button id="aj-sino">Tocar o sino</button><button id="aj-tam">Tocar o tambor</button></div></div>
   <div class="cartao"><div class="rot">Ensaio</div>
     <div class="peq">Duração preferida</div><div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === A.duracao ? 'on' : ''}" data-ajdur="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
     ${rng('aj-int', `Tempo de cada marcação ao repassar: <b id="aj-int-v">${A.intervalo}</b> s`, 5, 30, 1, A.intervalo)}
+    <label class="op"><input type="checkbox" id="aj-olh" ${A.olhos ? 'checked' : ''}> Rubricas de olhos fechados nos sorteios</label>
+    <label class="op"><input type="checkbox" id="aj-sq" ${A.semQueda ? 'checked' : ''}> Trupe: usar sempre a versão sem queda</label>
     <label class="op"><input type="checkbox" id="aj-lem" ${A.lembrete ? 'checked' : ''}> Lembrete de repassar a última marcação</label>
     <label class="op"><input type="checkbox" id="aj-gra" ${A.grafico ? 'checked' : ''}> Mostrar resumo no Diário</label>
     <label class="op"><input type="checkbox" id="aj-cla" ${A.aparencia === 'claro' ? 'checked' : ''}> Aparência clara (a sessão continua escura)</label>
   </div>
   <div class="cartao"><div class="rot">Ajuda</div>
-    <p class="peq">Cada sessão: <b>Terceiro sinal</b> (aquecimento) → a prática → às vezes <b>Fixar marcação</b> → <b>Cortina</b> (aterrissagem) → duas notas no diário. Durante a sessão: ⏸ pausa, ⏭ pula a fase, <b>Cortina</b> vai direto para o fim. Um sino troca a fase; dois avisam a última; três, suaves, fecham a cortina.</p>
+    <p class="peq">Cada sessão: <b>Terceiro sinal</b> (aquecimento) → a prática → <b>Fixar</b> uma marcação ou uma cena → <b>Cortina</b> (aterrissagem) → duas notas no diário. Durante a sessão: ⏮ volta uma fase, ⏸ pausa, ⏭ avança, <b>Cortina</b> vai direto para o fim. Um sino troca a fase; dois avisam a última; três, suaves, fecham a cortina.</p>
+    <p class="peq">As trilhas têm três etapas: <b>Leitura</b>, <b>Corrido</b> e <b>Geral</b>. Duas sessões de uma etapa abrem a seguinte. No Geral nascem as cenas.</p>
     <p class="peq">Cuide do corpo: tire objetos do chão, afaste-se de quinas, joelhos levemente dobrados, som de barriga sem forçar a garganta. Se doer, pare.</p>
     <p class="peq mut">Estas práticas descarregam tensão do dia a dia. Não substituem cuidado profissional. Se você está em crise, com pensamentos de se ferir, ou se a prática traz algo forte demais, pare e procure ajuda. No Brasil, o CVV atende de graça, a qualquer hora, pelo telefone 188.</p>
   </div>
@@ -665,18 +1115,35 @@ function vAjustes() {
     ${!coxiaConcluida() ? '<button class="link" id="aj-pula" style="margin-top:12px">Já pratico: pular a Coxia</button>' : ''}
     <br><button class="link" id="aj-zera" style="margin-top:6px">apagar tudo</button>
   </div>
-  <p class="peq mut" style="text-align:center">Coxia · protótipo, etapa 1</p>`;
+  <p class="peq mut" style="text-align:center">Coxia · protótipo, etapa 2</p>`;
 }
 function ligar() {
   const m = $('#main');
   m.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { aba = b.dataset.ir; render(); scrollTo(0, 0); });
+  m.querySelectorAll('[data-ir-trilha]').forEach(b => b.onclick = () => { trilhaAtual = b.dataset.irTrilha; aba = 'trilha'; render(); scrollTo(0, 0); });
   m.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => { durHoje = b.dataset.dur; render(); });
   m.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => abrirSessao(montarPratica(b.dataset.abrir, durHoje || E.ajustes.duracao)));
-  m.querySelectorAll('[data-breve]').forEach(b => b.onclick = () => toast(b.dataset.breve === 'direcao' ? 'O modo Direção chega na Etapa 4 do protótipo.' : (coxiaConcluida() ? 'O Baú de cena chega na Etapa 2 do protótipo.' : 'O Baú de cena abre quando você sair da coxia.')));
+  m.querySelectorAll('[data-breve]').forEach(b => b.onclick = () => toast('O modo Direção chega na Etapa 4 do protótipo.'));
+  m.querySelectorAll('[data-bau]').forEach(b => b.onclick = () => { if (!coxiaConcluida()) return toast('O Baú de cena abre quando você sair da coxia.'); aba = 'bau'; render(); scrollTo(0, 0); });
   m.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
   m.querySelectorAll('[data-marc]').forEach(b => b.onclick = () => editarMarcacao(b.dataset.marc));
+  m.querySelectorAll('[data-cena]').forEach(b => b.onclick = () => abrirCena(b.dataset.cena));
+  m.querySelectorAll('[data-montar]').forEach(b => b.onclick = montarCena);
+  m.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { repTab = b.dataset.rep; render(); });
   m.querySelectorAll('[data-repassar]').forEach(b => b.onclick = () => { const ms = b.dataset.repassar === 'all' ? E.marcacoes : E.marcacoes.slice(-3); if (ms.length) abrirSessao(montarRepassar(ms)); });
   m.querySelectorAll('[data-filtro]').forEach(b => b.onclick = () => { filtroDiario = b.dataset.filtro; render(); });
+  if (aba === 'bau') {
+    m.querySelectorAll('[data-ing]').forEach(b => b.onclick = () => { const k = b.dataset.ing, i = bauIngr.indexOf(k); if (i >= 0) { if (bauIngr.length > 1) bauIngr.splice(i, 1); } else bauIngr.push(k); render(); });
+    m.querySelectorAll('[data-bmin]').forEach(b => b.onclick = () => { bauMin = +b.dataset.bmin; render(); });
+    m.querySelector('[data-tiragem]').onclick = () => abrirSessao(montarTiragem([...bauIngr], bauMin));
+    m.querySelector('[data-dados]').onclick = () => { bauDados = [sortear(LISTAS.partes, 1)[0], sortear(LISTAS.qualidades, 1)[0], sortear(LISTAS.niveis, 1)[0]]; render(); };
+    m.querySelector('[data-carta]').onclick = () => { let c; do { c = sortear(LISTAS.estrategias, 1)[0]; } while (c === bauCarta); bauCarta = c; render(); };
+    $('#bt-bpm').oninput = e => { $('#bt-v').textContent = e.target.value; };
+    $('#bt-bpm').onchange = e => { bauBpm = +e.target.value; if (TAMBOR) tocarTambor(bauBpm, bauPadrao); };
+    m.querySelectorAll('[data-bpad]').forEach(b => b.onclick = () => { bauPadrao = b.dataset.bpad; if (TAMBOR) tocarTambor(bauBpm, bauPadrao); render(); });
+    m.querySelector('[data-tambor]').onclick = () => { if (TAMBOR) pararTambor(); else tocarTambor(bauBpm, bauPadrao); render(); };
+    m.querySelectorAll('[data-deltipo]').forEach(b => b.onclick = () => { const t = E.tipos.find(x => x.id === b.dataset.deltipo); if (t && confirm(`Apagar o tipo "${t.nome}"?`)) { E.tipos = E.tipos.filter(x => x !== t); salvar(); render(); } });
+  }
   if (aba !== 'ajustes') return;
   const A = E.ajustes, s = () => salvar();
   m.querySelectorAll('input[name=cond]').forEach(r => r.onchange = () => { A.conducao = r.value; s(); });
@@ -687,17 +1154,20 @@ function ligar() {
   $('#aj-vt').onchange = e => { A.volTambor = +e.target.value; s(); };
   $('#aj-vv').onchange = e => { A.volVoz = +e.target.value; s(); };
   $('#aj-sino').onclick = () => sino(1);
+  $('#aj-tam').onclick = () => { destravarAudio(); [0, 500, 1000, 1500].forEach(t => setTimeout(() => batida(), t)); };
   m.querySelectorAll('[data-ajdur]').forEach(b => b.onclick = () => { A.duracao = b.dataset.ajdur; durHoje = null; s(); render(); });
   $('#aj-int').oninput = e => { $('#aj-int-v').textContent = e.target.value; };
   $('#aj-int').onchange = e => { A.intervalo = +e.target.value; s(); };
+  $('#aj-olh').onchange = e => { A.olhos = e.target.checked; s(); };
+  $('#aj-sq').onchange = e => { A.semQueda = e.target.checked; s(); };
   $('#aj-lem').onchange = e => { A.lembrete = e.target.checked; s(); };
   $('#aj-gra').onchange = e => { A.grafico = e.target.checked; s(); };
   $('#aj-cla').onchange = e => { A.aparencia = e.target.checked ? 'claro' : 'escuro'; s(); render(); };
   $('#aj-exp').onclick = () => { const b = new Blob([JSON.stringify(E, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `coxia-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   $('#aj-imp').onclick = () => $('#aj-arq').click();
-  $('#aj-arq').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!o.ajustes || !Array.isArray(o.sessoes)) throw 0; if (!confirm('Substituir os dados deste aparelho pelos do arquivo?')) return; E = { ajustes: { ...AJ0, ...o.ajustes }, sessoes: o.sessoes, progresso: o.progresso || {}, marcacoes: o.marcacoes || [] }; salvar(); toast('Dados importados'); render(); } catch (x) { toast('Esse arquivo não parece ser da Coxia.'); } }; r.readAsText(f); };
+  $('#aj-arq').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!o.ajustes || !Array.isArray(o.sessoes)) throw 0; if (!confirm('Substituir os dados deste aparelho pelos do arquivo?')) return; E = normalizar(o); salvar(); toast('Dados importados'); render(); } catch (x) { toast('Esse arquivo não parece ser da Coxia.'); } }; r.readAsText(f); };
   if ($('#aj-pula')) $('#aj-pula').onclick = () => { if (confirm('Pular a Coxia e abrir as trilhas? As práticas da Coxia continuam disponíveis.')) { A.coxiaPulada = true; s(); render(); } };
-  $('#aj-zera').onclick = () => { if (confirm('Apagar repertório, diário, progresso e ajustes deste aparelho? Não dá para desfazer.')) { E = { ajustes: { ...AJ0 }, sessoes: [], progresso: {}, marcacoes: [] }; salvar(); aba = 'palco'; render(); } };
+  $('#aj-zera').onclick = () => { if (confirm('Apagar repertório, cenas, tipos, diário, progresso e ajustes deste aparelho? Não dá para desfazer.')) { E = vazio(); salvar(); aba = 'palco'; render(); } };
 }
 
 /* ================= PRIMEIRA ABERTURA ================= */
