@@ -393,6 +393,9 @@ function fNoticias(){
 /* NOTÍCIAS deste app: a mais recente primeiro. A cada atualização, acrescente uma no topo
    (id = data AAAA-MM-DD; -b, -c... se houver mais de uma no mesmo dia). */
 const NOTICIAS = [
+  {id:"2026-12-02", titulo:"Nasce o Largo, a praça de todos os apps", itens:[
+    "O Largo reúne todos os apps num lugar só: Clareira, Mirante, Coxia, Oficina, Varanda, Claraboia e Galpão, com uma pergunta rápida para ajudar a escolher por onde começar e as novidades de todos juntas. Fica em nelsonsntn.github.io/largo.",
+    "Nos ajustes (⚙) há agora um item para voltar ao Largo."]},
   {"id": "2026-12-01", "titulo": "Nova seção: Notícias", "itens": ["Nova seção Notícias nos ajustes (⚙), com o que mudou em cada atualização.", "Quando houver novidade, aparece um ponto no ⚙ e, uma vez, um aviso discreto no pé da tela."]},
   {"id": "2026-11-28-e", "titulo": "Visual da família", "itens": ["Abas no alto e práticas em cartas, com a cor de cada trilha.", "A faixa “Preciso descarregar” (Camarim, Briga e Lamento) fica logo abaixo das abas."]},
   {"id": "2026-11-28-d", "titulo": "Dramaturgia, peças e Direção", "itens": ["Dramaturgia: 6 práticas avançadas, que abrem com 10 marcações e um Geral.", "Peças e temporadas no Repertório.", "Modo Direção para conduzir grupos: oficinas prontas, montar as suas, voz do app ou “eu leio”.", "Guia Como usar, também em Ajustes."]},
@@ -1774,6 +1777,7 @@ function vAjustes() {
     <label class="op"><input type="checkbox" id="aj-cla" ${A.aparencia === 'claro' ? 'checked' : ''}> Aparência clara (a sessão continua escura)</label>
   </div>
   <div class="cartao"><div class="rot">Notícias</div><p class="peq mut fni-sub" style="margin:4px 0 10px">${fNotiResumo()}</p><button class="f-noti-ponto" onclick="fNoticias()" style="width:100%">Ver o que mudou em cada atualização</button></div>
+    <div class="cartao"><div class="rot">Largo</div><p class="peq mut" style="margin:4px 0 10px">Todos os apps num lugar só</p><button onclick="location.href='https://nelsonsntn.github.io/largo/'" style="width:100%">← Voltar ao Largo</button></div>
   <div class="cartao"><div class="rot">Como usar</div><p class="peq mut" style="margin:4px 0 10px">O guia completo: sessão, caminho, repertório, portas, Baú e grupos.</p><button data-guia style="width:100%">Abrir o guia Como usar</button></div>
   <div class="cartao"><div class="rot">Ajuda</div>
     <p class="peq">Cada sessão: <b>Terceiro sinal</b> (aquecimento) → a prática → <b>Fixar</b> uma marcação ou uma cena → <b>Cortina</b> (aterrissagem) → duas notas no diário. Durante a sessão: ⏮ volta uma fase, ⏸ pausa, ⏭ avança, <b>Cortina</b> vai direto para o fim. Um sino troca a fase; dois avisam a última; três, suaves, fecham a cortina.</p>
