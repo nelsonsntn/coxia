@@ -314,7 +314,7 @@ function fFechar(){ const d = document.getElementById("f-ficha"); if(d && d.open
      toca ao trocar de aba (.f-abas button, .tabs [role=tab]) ou com fSomTransicao().
      Ajustes: fSomAlternar() liga/desliga; fSomEstado() devolve "Ligado"/"Desligado";
      elementos .fsom-estado recebem o texto. A escolha vale para todos os apps
-     (localStorage "familia-som", mesmo endereço nelsonsntn.github.io).
+     (localStorage "familia-som", mesmo endereço clarejo.com.br).
    ===================================================================== */
 (function(){
 const N={D3:146.83,E3:164.81,A3:220,D4:293.66,E4:329.63,Fs4:369.99,A4:440,B4:493.88,D5:587.33,Fs5:739.99,A5:880,D6:1174.66,A6:1760};
@@ -616,6 +616,11 @@ function fNoticias(){
 /* NOTÍCIAS deste app: a mais recente primeiro. A cada atualização, acrescente uma no topo
    (id = data AAAA-MM-DD; -b, -c... se houver mais de uma no mesmo dia). */
 const NOTICIAS = [
+  {id:"2026-12-03-endereco", titulo:"Endereço novo: clarejo.com.br", itens:[
+    "Os apps da família ganharam casa própria. Agora a Coxia fica em clarejo.com.br/coxia, e o endereço antigo continua funcionando: ele traz você para cá.",
+    "Por ser um endereço novo, o navegador o trata como outro site: o que você tinha salvo no endereço antigo não veio junto, e o percurso recomeça aqui.",
+    "Se você tinha instalado o app no celular, abra clarejo.com.br/coxia e instale de novo. Depois pode apagar o ícone antigo."
+  ]},
   {id:"2026-12-03-sons", titulo:"Um som para abrir", itens:[
     "Agora a Coxia tem som próprio ao abrir: dois toques de tambor e um chocalho. Ao trocar de aba, um estalo de dedos.",
     "Cada app da família tem a sua nota, e todas formam um mesmo acorde. No Largo, elas tocam juntas.",
@@ -2006,7 +2011,7 @@ function vAjustes() {
   </div>
   <div class="cartao"><div class="rot">Sons</div><p class="peq mut" style="margin:4px 0 10px">Abertura e troca de aba. Vale para todos os apps.</p><button onclick="fSomAlternar()" style="width:100%">Som: <span class="fsom-estado">${fSomEstado()}</span></button></div>
   <div class="cartao"><div class="rot">Notícias</div><p class="peq mut fni-sub" style="margin:4px 0 10px">${fNotiResumo()}</p><button class="f-noti-ponto" onclick="fNoticias()" style="width:100%">Ver o que mudou em cada atualização</button></div>
-    <div class="cartao"><div class="rot">Largo</div><p class="peq mut" style="margin:4px 0 10px">Todos os apps num lugar só</p><button onclick="location.href='https://nelsonsntn.github.io/largo/'" style="width:100%">← Voltar ao Largo</button></div>
+    <div class="cartao"><div class="rot">Largo</div><p class="peq mut" style="margin:4px 0 10px">Todos os apps num lugar só</p><button onclick="location.href='https://clarejo.com.br/largo/'" style="width:100%">← Voltar ao Largo</button></div>
   <div class="cartao"><div class="rot">Como usar</div><p class="peq mut" style="margin:4px 0 10px">O guia completo: sessão, caminho, repertório, portas, Baú e grupos.</p><button data-guia style="width:100%">Abrir o guia Como usar</button></div>
   <div class="cartao"><div class="rot">Ajuda</div>
     <p class="peq">Cada sessão: <b>Terceiro sinal</b> (aquecimento) → a prática → <b>Fixar</b> uma marcação ou uma cena → <b>Cortina</b> (aterrissagem) → duas notas no diário. Durante a sessão: ⏮ volta uma fase, ⏸ pausa, ⏭ avança, <b>Cortina</b> vai direto para o fim. Um sino troca a fase; dois avisam a última; três, suaves, fecham a cortina.</p>
