@@ -195,6 +195,8 @@ nav.abas button.ativa{color:var(--amb);font-weight:600}
 .bol.f{background:var(--amb)}
 .bol.x{border-color:var(--mut2);opacity:.5}
 .cad{opacity:.5}
+.cartao.mais-dia{display:block;width:100%;text-align:left;border-style:dashed;margin-top:22px;cursor:pointer;font:inherit;color:inherit}
+.cartao.mais-dia .tit{display:block;font-family:var(--serif);font-size:20px;margin-bottom:2px}
 .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90%}
 .folha{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -616,6 +618,10 @@ function fNoticias(){
 /* NOTÍCIAS deste app: a mais recente primeiro. A cada atualização, acrescente uma no topo
    (id = data AAAA-MM-DD; -b, -c... se houver mais de uma no mesmo dia). */
 const NOTICIAS = [
+  {id:"2026-12-03-enxuta", titulo:"Palco mais limpo", itens:[
+    "O Palco agora mostra só o Ensaio de hoje.",
+    "O resto foi para “＋ Acrescentar ao dia”, no fim do Palco: outra prática, o Baú de cena, conduzir um grupo e repassar o repertório."
+  ]},
   {id:"2026-12-03-endereco", titulo:"Endereço novo: clarejo.com.br", itens:[
     "Os apps da família ganharam casa própria. Agora a Coxia fica em clarejo.com.br/coxia, e o endereço antigo continua funcionando: ele traz você para cá.",
     "Por ser um endereço novo, o navegador o trata como outro site: o que você tinha salvo no endereço antigo não veio junto, e o percurso recomeça aqui.",
@@ -1611,13 +1617,13 @@ function sugestao() {
 }
 function render() {
   document.body.classList.toggle('claro', E.ajustes.aparencia === 'claro');
-  const real = { ajustes: 'palco', bau: 'palco', direcao: 'palco', trilha: 'trilhas' }[aba] || aba;
+  const real = { ajustes: 'palco', bau: 'palco', direcao: 'palco', mais: 'palco', trilha: 'trilhas' }[aba] || aba;
   document.querySelectorAll('.f-abas button').forEach(b => b.setAttribute('aria-selected', b.dataset.aba === real));
   $('#abre-ajustes').toggleAttribute('aria-current', aba === 'ajustes');
   const m = $('#main');
   if (!E.ajustes.boasVindas) return boasVindas();
   if (aba !== 'bau') pararTambor();
-  m.innerHTML = ({ palco: vPalco, trilhas: vTrilhas, trilha: vTrilha, repertorio: vRepertorio, diario: vDiario, ajustes: vAjustes, bau: vBau, direcao: vDirecao }[aba] || vPalco)();
+  m.innerHTML = ({ palco: vPalco, trilhas: vTrilhas, trilha: vTrilha, repertorio: vRepertorio, diario: vDiario, ajustes: vAjustes, bau: vBau, direcao: vDirecao, mais: vMais }[aba] || vPalco)();
   ligar();
   if (!E.ajustes.comoUsarVisto) { E.ajustes.comoUsarVisto = true; salvar(); abrirGuia(); }
 }
@@ -1638,11 +1644,19 @@ function vPalco() {
     <button class="pri" style="width:100%;padding:14px" data-abrir="${P.id}">▶ Abrir a cortina</button>
   </div></div>
   <button class="link" data-ir="trilhas">outra prática ›</button>
-  <div class="grade2" style="margin-top:14px">
-    <button data-bau class="${conc ? '' : 'cad'}">Baú de cena</button>
-    <button data-breve="direcao">Conduzir um grupo</button>
-  </div>
-  ${E.ajustes.lembrete && ultima ? `<p class="peq mut" style="margin-top:18px">Última marcação: <b>${esc(ultima.nome)}</b> · ${dataCurta(ultima.data)} · <button class="link" data-repassar="3">repassar</button></p>` : ''}`;
+  ${E.ajustes.lembrete && ultima ? `<p class="peq mut" style="margin-top:18px">Última marcação: <b>${esc(ultima.nome)}</b> · ${dataCurta(ultima.data)} · <button class="link" data-repassar="3">repassar</button></p>` : ''}
+  <button class="cartao mais-dia" data-ir="mais"><span class="tit">＋ Acrescentar ao dia</span><span class="peq mut">outra prática, o Baú de cena, conduzir um grupo</span></button>`;
+}
+/* Acrescentar ao dia: o que não é do dia sai do Palco e fica aqui */
+function vMais() {
+  const conc = coxiaConcluida();
+  return `<button class="link" data-ir="palco">‹ Palco</button>
+  <h2 style="font-size:28px">Acrescentar ao dia</h2>
+  <p class="mut">O Ensaio de hoje já basta. Isto é para quando quiser mais.</p>
+  <div class="cartao"><div class="rot">Outra prática</div><p class="peq mut" style="margin:4px 0 10px">Qualquer prática aberta da Coxia e das trilhas.</p><button data-ir="trilhas" style="width:100%">Abrir as Trilhas</button></div>
+  <div class="cartao"><div class="rot">Baú de cena</div><p class="peq mut" style="margin:4px 0 10px">${conc ? 'Fora das trilhas: tiragem para improvisar, dados, cartas de estratégia e um tambor solto.' : 'Abre quando você sair da coxia.'}</p><button data-bau class="${conc ? '' : 'cad'}" style="width:100%">Abrir o Baú</button></div>
+  <div class="cartao"><div class="rot">Conduzir um grupo</div><p class="peq mut" style="margin:4px 0 10px">Oficinas prontas ou montadas por você, com a voz do app ou lidas por você.</p><button data-breve="direcao" style="width:100%">Abrir a Direção</button></div>
+  ${E.marcacoes.length ? `<div class="cartao"><div class="rot">Repassar o repertório</div><div class="grade2" style="margin-top:8px"><button data-repassar="3">▶ Últimas 3</button><button data-repassar="all">▶ Todas</button></div></div>` : ''}`;
 }
 function bolinhas(tr) { return ETAPAS.map(et => `<i class="bol ${!etapaAberta(tr, et) ? 'x' : soma(tr, et) ? 'f' : ''}"></i>`).join(''); }
 function vTrilhas() {
@@ -1971,7 +1985,7 @@ const COMO_USAR = `
 <p><b>Coxia</b>: oito práticas fáceis, de propósito. Seis delas abrem as trilhas.<br>
 <b>Trilhas</b>: Figurino, Luz, Cenário, Contrarregra, Máscaras, Trilha sonora, Rubricas impossíveis e Trupe. Cada uma tem três etapas, <b>Leitura</b>, <b>Corrido</b> e <b>Geral</b>; duas sessões de uma etapa abrem a seguinte.<br>
 <b>Dramaturgia</b>: abre com 10 marcações e um Geral concluído. Ali as cenas viram peças.<br>
-No Palco, o <b>Ensaio de hoje</b> sugere a próxima prática. Em "outra prática" você escolhe qualquer uma que esteja aberta.</p>
+No Palco, o <b>Ensaio de hoje</b> sugere a próxima prática. No fim do Palco, <b>Acrescentar ao dia</b> reúne o resto: outra prática, o Baú de cena e conduzir um grupo.</p>
 <h3>Seu repertório</h3>
 <p><b>Marcação</b> é um gesto fixado, com nome. <b>Cena</b> é uma sequência de marcações (nasce no Geral). <b>Peça</b> é uma sequência de cenas (nasce na Dramaturgia). Tudo pode ser repassado: a voz anuncia cada nome e você faz. Quando quiser recomeçar, feche a <b>temporada</b>: o repertório atual fica guardado para consulta.</p>
 <h3>As três portas</h3>
@@ -1979,7 +1993,7 @@ No Palco, o <b>Ensaio de hoje</b> sugere a próxima prática. Em "outra prática
 <h3>Baú de cena</h3>
 <p>Fora das trilhas: tiragem de cartas para improvisar, dados, cartas de estratégia para destravar e um tambor solto.</p>
 <h3>Conduzir um grupo</h3>
-<p>No Palco, "Conduzir um grupo" abre oficinas prontas ou montadas por você. A voz do app conduz por uma caixa de som, ou você lê as falas. A tela mostra o que dizer agora, a versão para grupo e o que vem a seguir.</p>
+<p>Em Acrescentar ao dia, "Conduzir um grupo" abre oficinas prontas ou montadas por você. A voz do app conduz por uma caixa de som, ou você lê as falas. A tela mostra o que dizer agora, a versão para grupo e o que vem a seguir.</p>
 <h3>Seus dados</h3>
 <p>Tudo fica neste aparelho, sem conta e sem internet. Em Ajustes você exporta uma cópia. O resumo do diário fica escondido, a não ser que você o ligue.</p>`;
 function abrirGuia() {
