@@ -622,6 +622,9 @@ function fNoticias(){
 /* NOTÍCIAS deste app: a mais recente primeiro. A cada atualização, acrescente uma no topo
    (id = data AAAA-MM-DD; -b, -c... se houver mais de uma no mesmo dia). */
 const NOTICIAS = [
+  {id:"2026-12-05-largo", titulo:"Direto pelo Largo", itens:[
+    "Os caminhos do “Como está hoje?”, no Largo, agora abrem este app direto na prática certa, sem precisar procurar."
+  ]},
   {id:"2026-12-03-enxuta", titulo:"Palco mais limpo", itens:[
     "O Palco agora mostra só o Ensaio de hoje.",
     "O resto foi para “＋ Acrescentar ao dia”, no fim do Palco: outra prática, o Baú de cena, conduzir um grupo e repassar o repertório."
@@ -2149,6 +2152,9 @@ function boasVindas(passo = 1) {
 }
 fNotiIniciar({ lista: NOTICIAS, chave: 'coxia-noticias', app: 'Coxia', artigo: 'na', jaUsava: !!(E.ajustes && E.ajustes.boasVindas) });
 render();
+/* ?abrir=camarim|briga|lamento (vindo do Largo): abre direto a porta. Id desconhecido: abre normalmente. */
+function pedidoAbrir() { try { const u = new URL(location.href), a = u.searchParams.get('abrir'); if (!a) return null; u.searchParams.delete('abrir'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); return a; } catch (e) { return null; } }
+(function () { const a = pedidoAbrir(); if (a && Object.hasOwn(PORTAS, a) && E.ajustes.boasVindas) abrirPorta(a); })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 </script>
 </body>
