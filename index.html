@@ -232,6 +232,7 @@ label.op{display:flex;align-items:center;gap:10px;padding:8px 0}
 .s-ctrl button.vinho{font-size:16px}
 .s-form{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:460px;width:100%;margin:0 auto}
 .s-form h2{font-size:26px}
+#ponto-mudo{position:fixed;top:14px;right:14px;border-radius:50%;background:#c9a227;opacity:0;pointer-events:none;z-index:200}
 </style>
 </head>
 <body>
@@ -623,6 +624,10 @@ function fNoticias(){
 /* NOTÍCIAS deste app: a mais recente primeiro. A cada atualização, acrescente uma no topo
    (id = data AAAA-MM-DD; -b, -c... se houver mais de uma no mesmo dia). */
 const NOTICIAS = [
+  {id:"2026-12-29-silencioso", titulo:"Modo silencioso", itens:[
+    "Para não incomodar os vizinhos: sem saltos, batidas nem voz alta, e vibração no lugar do sino e do tambor.",
+    "Ligue em Ajustes ou na ficha de uma prática."
+  ]},
   {id:"2026-12-05-largo", titulo:"Direto pelo Largo", itens:[
     "Os caminhos do “Como está hoje?”, no Largo, agora abrem este app direto na prática certa, sem precisar procurar."
   ]},
@@ -1090,7 +1095,7 @@ const NOME_DUR = { curta: "curta", padrao: "padrão", longa: "longa" };
 /* ================= ESTADO ================= */
 const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1;
 const KEY = 'coxia-v1';
-const AJ0 = { conducao: 'ponto', voz: '', taxa: 1, volSino: 0.8, volTambor: 0.8, volVoz: 1, duracao: 'padrao', lembrete: true, grafico: false, aparencia: 'escuro', intervalo: 15, boasVindas: false, regrasBriga: false, coxiaPulada: false, cortinaVez: 0, olhos: true, semQueda: false, comoUsarVisto: false, dramAberta: false };
+const AJ0 = { conducao: 'ponto', voz: '', taxa: 1, volSino: 0.8, volTambor: 0.8, volVoz: 1, silencioso: false, duracao: 'padrao', lembrete: true, grafico: false, aparencia: 'escuro', intervalo: 15, boasVindas: false, regrasBriga: false, coxiaPulada: false, cortinaVez: 0, olhos: true, semQueda: false, comoUsarVisto: false, dramAberta: false };
 let E = carregar();
 function vazio() { return { ajustes: { ...AJ0 }, sessoes: [], progresso: {}, marcacoes: [], cenas: [], tipos: [], pecas: [], temporadas: [], oficinas: [] }; }
 function normalizar(o) { return { ajustes: { ...AJ0, ...o.ajustes }, sessoes: o.sessoes || [], progresso: o.progresso || {}, marcacoes: o.marcacoes || [], cenas: o.cenas || [], tipos: o.tipos || [], pecas: o.pecas || [], temporadas: o.temporadas || [], oficinas: o.oficinas || [] }; }
@@ -1143,7 +1148,9 @@ function saidaTambor() {
   return SAIDA;
 }
 function sino(n = 1, suave = false) {
-  const a = ac(); if (!a) return; const v = E.ajustes.volSino * (suave ? 0.55 : 1); if (v <= 0) return;
+  const mudo = E.ajustes.silencioso;
+  if (mudo) { sinalMudo(Array.from({ length: n * 2 - 1 }, (_, i) => i % 2 ? 350 : 250), true); if (navigator.vibrate) return; }
+  const a = ac(); if (!a) return; const v = E.ajustes.volSino * (suave ? 0.55 : 1) * (mudo ? 0.15 : 1); if (v <= 0) return;
   for (let i = 0; i < n; i++) {
     const t0 = a.currentTime + 0.05 + i * 0.85;
     [[1, 1], [2.0, .45], [3.01, .22], [4.2, .1]].forEach(([m, g]) => {
@@ -1155,7 +1162,9 @@ function sino(n = 1, suave = false) {
 }
 /* tambor: corpo médio (audível em alto-falante de celular), grave e um estalo de ataque, passando por um limitador com ganho */
 function batida(forte = true) {
-  const a = ac(); const out = saidaTambor(); if (!a || !out) return; const v = E.ajustes.volTambor * (forte ? 1 : 0.55); if (v <= 0) return; const t = a.currentTime + 0.005;
+  const mudo = E.ajustes.silencioso;
+  if (mudo) { sinalMudo(forte ? 40 : 20, false); if (navigator.vibrate) return; }
+  const a = ac(); const out = saidaTambor(); if (!a || !out) return; const v = E.ajustes.volTambor * (forte ? 1 : 0.55) * (mudo ? 0.12 : 1); if (v <= 0) return; const t = a.currentTime + 0.005;
   const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(95, t + 0.12);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.001, v * 1.6), t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.26);
   const o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'sine'; o2.frequency.setValueAtTime(120, t); o2.frequency.exponentialRampToValueAtTime(55, t + 0.2);
@@ -1171,7 +1180,7 @@ function falar(txt, cancelar) {
   if (cancelar) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR';
   const vs = vozesPt(); const v = vs.find(x => x.voiceURI === E.ajustes.voz) || vs.find(x => /BR/i.test(x.lang)) || vs[0];
-  if (v) u.voice = v; u.rate = E.ajustes.taxa; u.volume = E.ajustes.volVoz; speechSynthesis.speak(u);
+  if (v) u.voice = v; u.rate = E.ajustes.taxa; u.volume = E.ajustes.silencioso ? Math.min(E.ajustes.volVoz, 0.35) : E.ajustes.volVoz; speechSynthesis.speak(u);
 }
 function destravarAudio() { ac(); if (temVoz()) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }
 let WL = null;
@@ -1180,6 +1189,54 @@ function soltarTela() { try { WL && WL.release(); } catch (e) { } WL = null; }
 document.addEventListener('visibilitychange', () => { if ((S || TAMBOR) && document.visibilityState === 'visible') manterAcesa(); });
 if (temVoz()) speechSynthesis.onvoiceschanged = () => { if (aba === 'ajustes' && !S) render(); };
 
+/* ================= MODO SILENCIOSO (vizinhos) =================
+   Falas barulhentas e a versão quieta de cada uma; vale para regra, fala e carta. Vibração no lugar do sino e do tambor. */
+const QUIETO = {
+  "Sacuda o corpo inteiro. Deixe a boca solta e o som sair, se quiser.": "Sacuda o corpo inteiro, os pés no chão. Deixe a boca solta e solte só o ar.",
+  "Deixe a bochecha balançar. Deixe sair um som.": "Deixe a bochecha balançar. Solte o ar, sem som.",
+  "Agora exagere. O maior espreguiço da sua vida, com bocejo e som.": "Agora exagere. O maior espreguiço da sua vida, com um bocejo mudo.",
+  "Boca fechada, faça \"mmmm\". Mova a parte do corpo onde sente o som vibrar.": "Boca fechada, um \"mmmm\" bem baixinho. Mova a parte do corpo onde sente vibrar.",
+  "Abra o som em vogais: ô, á, ê, i. Cada vogal tem um movimento.": "Vogais em sussurro: ô, á, ê, i. Cada vogal tem um movimento.",
+  "Faça som e movimento juntos. No sino, só o movimento, sem som. No outro, só o som.": "Faça sussurro e movimento juntos. Num sinal, só o movimento. No outro, só o sussurro.",
+  "Som e movimento juntos.": "Sussurro e movimento juntos.",
+  "Agora tire o som. Fica só o corpo.": "Agora tire o sussurro. Fica só o corpo.",
+  "Agora fique parado e só cante.": "Agora fique parado e cante só por dentro, movendo os lábios.",
+  "Calce botas de chumbo. Ande, sente, levante, tente pular.": "Calce botas de chumbo. Ande, sente, levante, tente tirar os pés do chão. Pouse cada passo sem barulho.",
+  "Agora tente pular.": "Agora tente subir na ponta dos pés.",
+  "Troque por sapatilhas de seda. Os mesmos movimentos: andar, sentar, levantar, pular.": "Troque por sapatilhas de seda. Os mesmos movimentos: andar, sentar, levantar, subir na ponta dos pés.",
+  "Bata o ritmo do tambor no corpo. O sino muda o lugar.": "Marque o ritmo no corpo só encostando a ponta dos dedos. O sinal muda o lugar.",
+  "Palmas.": "Dedos na palma da mão, sem som.",
+  "Pés.": "Pés: levante o calcanhar e pouse de leve.",
+  "Combine dois lugares: coxa, coxa, palma.": "Combine dois lugares, só encostando: coxa, coxa, mão.",
+  "Agora três: pé, peito, palma, palma.": "Agora três: calcanhar, peito, mão, mão.",
+  "Componha um ritmo de 8 tempos com corpo e voz. Use o tambor como metrônomo.": "Componha um ritmo de 8 tempos com toques leves e sussurro. Use a vibração como metrônomo.",
+  "Oito tempos. Corpo e voz.": "Oito tempos. Toques leves e sussurro.",
+  "Faça mais rápido, mais lento, só com a voz, só com o corpo.": "Faça mais rápido, mais lento, só em sussurro, só com o corpo.",
+  "Só com a voz.": "Só em sussurro.",
+  "A cada sino, uma onomatopeia. Diga e faça com o corpo.": "A cada sinal, uma onomatopeia. Sussurre e faça com o corpo.",
+  "Mão direita bate no peito em dois. Pé esquerdo bate em três.": "Mão direita toca o peito em dois. Calcanhar esquerdo sobe e pousa em três.",
+  "Uma fera imaginária na sua frente. Mande sentar. Ela não obedece, ruge, avança. Você foge, volta, e por fim ela senta.": "Uma fera imaginária na sua frente. Mande sentar sem voz. Ela não obedece, ruge em silêncio, avança. Você foge na ponta dos pés, volta, e por fim ela senta.",
+  "Sacuda as mãos com força. Saltite sem sair do lugar. Bata os pés.": "Sacuda as mãos com força. Suba e desça nos calcanhares, de leve.",
+  "Agora saltite. Pés no chão, pés no chão.": "Agora suba e desça nos calcanhares, de leve.",
+  "Sacuda o corpo todo. Faça caretas. Solte um som grande, de barriga, várias vezes.": "Sacuda o corpo todo, os pés no chão. Faça caretas. Solte um grito mudo, de boca bem aberta, várias vezes.",
+  "Sacuda tronco, braços e cabeça (com cuidado). Faça caretas. Solte um som grande, de barriga, várias vezes.": "Sacuda tronco, braços e cabeça (com cuidado). Faça caretas. Solte um grito mudo, de boca bem aberta, várias vezes.",
+  "Solte um som. Aaah! De novo, maior.": "Um grito mudo, só o ar. De novo, maior.",
+  "Última vez. Faça um som enquanto empurra.": "Última vez. Solte o ar enquanto empurra.",
+  "Golpes no ar, com um som curto a cada um: \"ha!\". A cada sino, mude: rápido, em câmera lenta, golpe e reação exagerada.": "Golpes no ar, soltando o ar a cada um, sem voz, os pés quietos. A cada sinal, mude: rápido, em câmera lenta, golpe e reação exagerada.",
+  "Agora a briga. Socos no ar. Cada soco, um som.": "Agora a briga. Socos no ar. Cada soco, um sopro.",
+  "Deixe sair um som de boca fechada. Abra num \"ô\" comprido. Deixe o balanço crescer. Mãos onde quiserem. Se o choro vier, deixe.": "Um som de boca fechada, bem baixinho, ou só a respiração. Deixe o balanço crescer. Mãos onde quiserem. Se o choro vier, deixe.",
+  "Deixe sair um som, de boca fechada.": "Um som de boca fechada, bem baixinho.",
+  "Abra num ô comprido. Deixe ele subir e descer.": "Um ô comprido em sussurro. Deixe ele subir e descer."
+};
+const quieto = s => E.ajustes.silencioso && typeof s === 'string' ? (QUIETO[s] ?? s) : s;
+/* um ponto discreto na tela para quem não sente a vibração; nunca pisca a tela inteira */
+function sinalMudo(padrao, grande) {
+  if (navigator.vibrate) navigator.vibrate(padrao);
+  let d = document.getElementById('ponto-mudo');
+  if (!d) { d = document.createElement('div'); d.id = 'ponto-mudo'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); }
+  const t = grande ? 36 : 18; d.style.width = d.style.height = t + 'px';
+  if (d.animate) d.animate([{ opacity: 0 }, { opacity: .8 }, { opacity: 0 }], { duration: grande ? 900 : 260 });
+}
 /* ================= MONTAGEM DE SESSÕES ================= */
 const escala = (t, f) => Math.max(15, Math.round(t * f / 15) * 15);
 function fase(f, dur, grupo, extra = {}) {
@@ -1193,7 +1250,8 @@ function fase(f, dur, grupo, extra = {}) {
   });
   if (f.gen) cues.push(...f.gen(dur).map(c => ({ ...c, at: c.at + (p && p.length ? 4 : 0) })).filter(c => c.at < dur));
   cues.sort((a, b) => a.at - b.at);
-  return { tipo: 'fase', n: f.n, grupo, dur, r, cues, card: f.card || null, tambor: f.tambor || null, ...extra };
+  cues.forEach(c => c.fala = quieto(c.fala));
+  return { tipo: 'fase', n: f.n, grupo, dur, r: quieto(r), cues, card: f.card || null, tambor: f.tambor || null, ...extra };
 }
 function cortinaDaVez() { const i = E.ajustes.cortinaVez % CORTINAS.length; E.ajustes.cortinaVez++; salvar(); return CORTINAS[i]; }
 function fasesFixar(primeiraFala) { return FIXAR.map((f, i) => fase(i === 0 && primeiraFala ? { ...f, p: [primeiraFala] } : f, f.t, 'Fixar marcação')); }
@@ -1213,7 +1271,7 @@ function montarPratica(id, dur, opc = {}) {
   P.fases.forEach(f => {
     if (P.lazy) segs.push({ tipo: 'fase', lazy: f, n: f.n, grupo: P.nome, dur: escala(f.t, fat), r: '', cues: [], card: null, tambor: f.tambor || null });
     else {
-      const g = { ...f, r: R(semQ && f.rq ? f.rq : f.r), p: R(f.p) || [], card: R(f.card), gen: f.gen ? (d => f.gen(d, ctx)) : null };
+      const g = { ...f, r: R((semQ || E.ajustes.silencioso) && f.rq ? f.rq : f.r), p: R(f.p) || [], card: R(f.card), gen: f.gen ? (d => f.gen(d, ctx)) : null };
       segs.push(fase(g, escala(f.t, fat), P.nome));
     }
     if (f.depois) segs.push({ tipo: f.depois });
@@ -1703,12 +1761,14 @@ function abrirFicha(id) {
       ${P.cuidados || I.cuidados ? `<p class="peq"><b>Cuidados:</b> ${esc(P.cuidados || I.cuidados)}</p>` : ''}
       ${P.grupo || I.grupo ? `<p class="peq mut"><b>Em grupo:</b> ${esc(P.grupo || I.grupo)}</p>` : ''}
       ${podeAbrir(P) ? `<p class="peq" style="color:var(--amb)">${esc(podeAbrir(P))}</p>` : ''}
+      <label class="op"><input type="checkbox" id="fi-mudo" ${E.ajustes.silencioso ? 'checked' : ''}> Modo silencioso (vizinhos)</label>
       ${P.semQueda ? `<label class="op"><input type="checkbox" id="fi-sq" ${semQ ? 'checked' : ''}> Versão sem queda (sentar devagar)</label>` : ''}
       <div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === dur ? 'on' : ''}" data-d="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
       <p class="peq mut">Sessão completa: cerca de ${minutos(segs)} minutos (com Terceiro sinal${cria} e Cortina).</p>
       <button class="pri" style="width:100%;padding:14px" id="fi-ok">▶ Abrir a cortina</button>
       <button class="link" id="fi-x" style="margin-top:10px">fechar</button></div>`;
     f.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dur = b.dataset.d; desenha(); });
+    f.querySelector('#fi-mudo').onchange = e => { E.ajustes.silencioso = e.target.checked; salvar(); };
     if (f.querySelector('#fi-sq')) f.querySelector('#fi-sq').onchange = e => { semQ = e.target.checked; };
     f.querySelector('#fi-ok').onclick = () => { const msg = podeAbrir(P); if (msg) return toast(msg); f.remove(); abrirSessao(montarPratica(id, dur, { semQueda: semQ })); };
     f.querySelector('#fi-x').onclick = () => f.remove();
@@ -1901,7 +1961,7 @@ function nomeBloco(b) {
   const P = PRAT[b]; return P ? `${P.trilha === 'coxia' ? 'Coxia' : TRILHA_INFO[P.trilha].nome} · ${P.nome}` : b;
 }
 let cfgDir = { duracao: 'padrao', voz: true, olhos: false, semQueda: false, fixar: false }, OF = null;
-function faseDeDef(P, f, ctx, dur, semQ) { const R = v => typeof v === 'function' ? v(ctx) : v; return fase({ ...f, r: R(semQ && f.rq ? f.rq : f.r), p: R(f.p) || [], card: R(f.card), gen: f.gen ? (d => f.gen(d, ctx)) : null }, dur, P.nome); }
+function faseDeDef(P, f, ctx, dur, semQ) { const R = v => typeof v === 'function' ? v(ctx) : v; return fase({ ...f, r: R((semQ || E.ajustes.silencioso) && f.rq ? f.rq : f.r), p: R(f.p) || [], card: R(f.card), gen: f.gen ? (d => f.gen(d, ctx)) : null }, dur, P.nome); }
 function montarOficina(of, cfg) {
   const olhosAntes = E.ajustes.olhos; E.ajustes.olhos = cfg.olhos;
   const segs = [], fat = FATOR[cfg.duracao];
@@ -2026,6 +2086,7 @@ function vAjustes() {
     <div class="peq">Duração preferida</div><div class="chips">${['curta', 'padrao', 'longa'].map(d => `<button class="chip ${d === A.duracao ? 'on' : ''}" data-ajdur="${d}">${NOME_DUR[d]}</button>`).join('')}</div>
     ${rng('aj-int', `Tempo de cada marcação ao repassar: <b id="aj-int-v">${A.intervalo}</b> s`, 5, 30, 1, A.intervalo)}
     <label class="op"><input type="checkbox" id="aj-olh" ${A.olhos ? 'checked' : ''}> Rubricas de olhos fechados nos sorteios</label>
+    <label class="op"><input type="checkbox" id="aj-mudo" ${A.silencioso ? 'checked' : ''}> Modo silencioso (vizinhos): exercícios quietos, voz baixa e vibração no lugar dos sons</label>
     <label class="op"><input type="checkbox" id="aj-sq" ${A.semQueda ? 'checked' : ''}> Trupe: usar sempre a versão sem queda</label>
     <label class="op"><input type="checkbox" id="aj-lem" ${A.lembrete ? 'checked' : ''}> Lembrete de repassar a última marcação</label>
     <label class="op"><input type="checkbox" id="aj-gra" ${A.grafico ? 'checked' : ''}> Mostrar resumo no Diário</label>
@@ -2115,6 +2176,7 @@ function ligar() {
   $('#aj-int').onchange = e => { A.intervalo = +e.target.value; s(); };
   $('#aj-olh').onchange = e => { A.olhos = e.target.checked; s(); };
   $('#aj-sq').onchange = e => { A.semQueda = e.target.checked; s(); };
+  $('#aj-mudo').onchange = e => { A.silencioso = e.target.checked; s(); };
   $('#aj-lem').onchange = e => { A.lembrete = e.target.checked; s(); };
   $('#aj-gra').onchange = e => { A.grafico = e.target.checked; s(); };
   $('#aj-cla').onchange = e => { A.aparencia = e.target.checked ? 'claro' : 'escuro'; s(); render(); };
